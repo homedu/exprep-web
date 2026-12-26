@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import "../utils/util_str.js";
+import "../../utils/util_str.js";
 import {
     checkUser,
     countQA,
@@ -24,7 +24,7 @@ import {
     saveQuestionNote,
     fetchQuestionPrompt,
     saveQuestionPrompt,
-} from "./handlers.js";
+} from "../../net/handlers.js";
 
 export function useNatsFetch() {
     const [status, setStatus] = useState("连接中...");

@@ -1,0 +1,138 @@
+import { useCallback, useState } from "react";
+
+/**
+ * 简化版左侧导航栏（树形结构）
+ *
+ * 与完整版的区别：
+ *   - 没有拖拽调宽、没有隐藏/展开按钮、没有 Ctrl+B 快捷键
+ *   - 宽高 100% 填满父容器；父容器的显示/隐藏、拖拽调宽会自然作用在本组件上
+ *
+ * 依赖：react、tailwindcss
+ *
+ * 树数据结构：
+ *   { id: string, label: string, children?: Node[] }
+ *   没有 children（或为空数组）的节点即叶节点，点击会触发 onSelect(node)
+ *
+ * Props（与完整版保持一致，其中布局相关的几项仅为兼容保留，不再生效）:
+ *   data                 树数据 Node[]
+ *   title                标题（可选）
+ *   selectedId           当前选中的叶节点 id（受控；不传则组件内部管理）
+ *   onSelect(node)       点击叶节点回调
+ *   defaultExpandedIds   默认展开的分支节点 id 数组
+ */
+export default function SidebarLite({
+    data = [],
+    title = "导航",
+    selectedId: selectedIdProp,
+    onSelect,
+    defaultExpandedIds = [],
+    //
+    renderCtxQuizLeaf = null,
+    renderStatusQuizLeaf = null,
+}) {
+    /* ---------- 树：展开 / 选中 ---------- */
+    const [expanded, setExpanded] = useState(() => new Set(defaultExpandedIds));
+    const toggle = useCallback((id) => {
+        setExpanded((prev) => {
+            const next = new Set(prev);
+            next.has(id) ? next.delete(id) : next.add(id);
+            return next;
+        });
+    }, []);
+
+    const [innerSelected, setInnerSelected] = useState(null);
+    const selectedId = selectedIdProp ?? innerSelected;
+    const handleSelect = useCallback(
+        (node) => {
+            setInnerSelected(node.id);
+            onSelect?.(node);
+        },
+        [onSelect]
+    );
+
+    return (
+        // w-full / h-full：完全占满父容器；min-w-0 让它在父容器被压窄时能正常收缩
+        <aside
+            aria-label={title}
+            className="flex h-full w-full min-w-0 flex-col overflow-hidden py-1.5 bg-[#252526] text-[#cccccc] "
+        >
+            <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+                <ul role="tree" className="space-y-px">
+                    {data.map((node) => (
+                        <TreeNode
+                            key={node.id}
+                            node={node}
+                            depth={0}
+                            expanded={expanded}
+                            toggle={toggle}
+                            selectedId={selectedId}
+                            onSelect={handleSelect}
+                            //
+                            renderCtxQuizLeaf={renderCtxQuizLeaf}
+                            renderStatusQuizLeaf={renderStatusQuizLeaf}
+                        />
+                    ))}
+                </ul>
+            </nav>
+        </aside>
+    );
+}
+
+/* ---------- 递归树节点 ---------- */
+function TreeNode({ node, depth, expanded, toggle, selectedId, onSelect, renderCtxQuizLeaf = null, renderStatusQuizLeaf = null }) {
+    const isBranch = Array.isArray(node.children) && node.children.length > 0;
+    const isOpen = isBranch && expanded.has(node.id);
+    const isSelected = !isBranch && selectedId === node.id;
+
+    return (
+        <li role="none">
+            <button
+                type="button"
+                role="treeitem"
+                aria-expanded={isBranch ? isOpen : undefined}
+                aria-selected={isBranch ? undefined : isSelected}
+                onClick={() => (isBranch ? toggle(node.id) : onSelect(node))}
+                style={{ paddingLeft: 8 + depth * 16 }} // 每层缩进 16px
+                className={`flex w-full cursor-pointer items-center gap-1 rounded py-1.5 pr-2 text-left text-sm focus-visible:outline focus-visible:outline-blue-500
+                    ${isSelected
+                        ? "bg-slate-400 font-medium text-blue-700"
+                        : isBranch ? "font-medium text-[#cccccc] hover:bg-slate-600/70" : "hover:bg-slate-600/70"
+                    }`}
+            >
+
+                <div className="flex items-center w-full gap-1">
+                    <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center leading-none -mt-1">
+                        {isBranch ? (isOpen ? "📂" : "📁") : (isSelected ? "📝" : "📄")}
+                    </span>
+                    <span className="truncate leading-normal">{node.label}</span>
+                </div>
+
+                {/* Editor Mode Context Menu */}
+                {!isBranch && isSelected && renderCtxQuizLeaf?.({ quiz: node.id })}
+
+                {/* Status Indicator */}
+                {!isBranch && renderStatusQuizLeaf?.({ quiz: node.id })}
+
+            </button>
+
+            {isOpen && (
+                <ul role="group">
+                    {node.children.map((child) => (
+                        <TreeNode
+                            key={child.id}
+                            node={child}
+                            depth={depth + 1}
+                            expanded={expanded}
+                            toggle={toggle}
+                            selectedId={selectedId}
+                            onSelect={onSelect}
+                            //
+                            renderCtxQuizLeaf={renderCtxQuizLeaf}
+                            renderStatusQuizLeaf={renderStatusQuizLeaf}
+                        />
+                    ))}
+                </ul>
+            )}
+        </li>
+    );
+}
