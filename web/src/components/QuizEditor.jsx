@@ -4,11 +4,11 @@ import "../../../utils/util_str.js";
 import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
 import RichTextEditor from "../utils/RichTextEditor.jsx";
 import { styles as tw } from "./styles.js";
-import { ArrowIcon } from "../icons.js";
 import { useNatsFetch } from "../useNatsFetch.js";
 import { useAlert } from "../utils/alert/useAlert.js";
 import { AlertBanner } from "../utils/alert/AlertBanner.jsx";
 import { QuizEditorTitle } from "./QuizTitle.jsx";
+import { QuizEditor_Search } from "./QuizEditor_Search.jsx";
 import { QuizEditor_Group } from "./QuizEditor_Group.jsx";
 import { QuizEditor_Skills } from "./QuizEditor_Skills.jsx";
 
@@ -57,7 +57,6 @@ export default function QuizEditor({ user, selectedQuiz }) {
     const [OptCountBy, setOptCountBy] = useState(INITIAL_SET_OPT_COUNT_BY);
     const [options, setOptions] = useState(createEmptyOptions());
     const [fillCount, setFillCount] = useState(0);
-    // const [skillStr, setSkillStr] = useState("");
     const [skills, setSkills] = useState([]);
     const [submitting, setSubmitting] = useState(false);
     const [submittingTm, setSubmittingTm] = useState(0); // 提交后方便告知子组件
@@ -110,7 +109,6 @@ export default function QuizEditor({ user, selectedQuiz }) {
         setGroup("");
         setQuestion("");
         setOptions(createEmptyOptions());
-        // setSkillStr("");
         setSkills([]);
     };
 
@@ -150,13 +148,12 @@ export default function QuizEditor({ user, selectedQuiz }) {
         const opts = options.filter((opt) => opt.text.trim()).map((opt) => opt.text);
         const answers = options.filter((opt) => QType.FI || QType.WR ? opt.text.trim() : opt.isCorrect).map((opt) => opt.text);
         const type = selectedQuestionType;
-        // const skills = skillStr.trim().replace(/^;+|;+$/g, '').split(";").filter(s => s.trim()).map(s => s.trim());
 
         setSubmitting(true);
         try {
             const id = await make_quiz(user, selectedQuiz, qid, type, group, question, opts, answers, skills, questionFieldType, evalMode);
             resetForm();
-            setQuestionCount(await count_qa(user, selectedQuiz, "question_count")); // update new question count
+            updateQACount();
             setQid("");
             setSubmittingTm(Date.now()); // tell <Other-Element/>
             await question_fetch(user, selectedQuiz, id, { question: !keepQuestion, option: !keepOptions }); // 提交后的刷新，某些字段需要清空，方便继续录入下一题
@@ -167,20 +164,6 @@ export default function QuizEditor({ user, selectedQuiz }) {
             setSubmitting(false);
         }
     };
-
-    const qid_prevnext_fetch = async (user, quiz, qid, pn) => {
-        const r = await fetch_prevnext_qid(user, quiz, qid);
-        if (r.success === true && r.status === "found") {
-            if (["P", "p", "U", "u"].some(p => p === pn)) {
-                setQid(r.prev.id)
-                setQnum(r.prev.line)
-            }
-            if (["N", "n", "D", "d"].some(n => n === pn)) {
-                setQid(r.next.id)
-                setQnum(r.next.line)
-            }
-        }
-    }
 
     const question_fetch = async (user, quiz, qid, clearMap) => {
         try {
@@ -212,7 +195,6 @@ export default function QuizEditor({ user, selectedQuiz }) {
 
                 setSelectedQuestionType(qType);
                 setGroup(qGroup);
-                // setSkillStr(qSkills.join("; "))
                 setSkills(qSkills);
                 setQuestion(clearMap?.question ? "" : qText);
                 setQuestionFieldType(qFieldType || "TXT");
@@ -234,23 +216,6 @@ export default function QuizEditor({ user, selectedQuiz }) {
             showAlert("搜索失败");
         }
     }
-
-    const question_delete = async (user, quiz, qid) => {
-        try {
-            const result = await delete_question(user, quiz, qid.trim());
-            if (result.status === "success") {
-                resetForm();
-                setQuestionCount(await count_qa(user, quiz, "question_count"));
-                showAlert("删除成功", "success");
-            } else if (result.status === "failure") {
-                resetForm();
-                showAlert("删除失败");
-            }
-        } catch (err) {
-            resetForm();
-            showAlert("删除失败");
-        }
-    };
 
     const updateQACount = async () => {
         const qaCount = selectedQuiz ? await count_qa(user, selectedQuiz) : {
@@ -372,47 +337,20 @@ export default function QuizEditor({ user, selectedQuiz }) {
             />
 
             {isQuizReady && (<div>
-                <div className="flex items-center gap-2 mt-5">
-                    <div className="flex items-center gap-2">
-                        <label className={cn(tw.label, "font-bold", "mr-1.5")}>查找</label>
-                        <input
-                            type="text"
-                            value={qid}
-                            disabled={!selectedQuiz?.trim()}
-                            onChange={(e) => setQid(e.target.value)}
-                            placeholder="Question ID"
-                            className={cn(tw.input, "w-80 disabled:opacity-50 disabled:cursor-not-allowed")}
-                        />
-                        {["U", "D"].map((e, i) => {
-                            return (
-                                <button
-                                    key={i}
-                                    onClick={async () => { await qid_prevnext_fetch(user, selectedQuiz, qid, e) }}
-                                    disabled={!selectedQuiz?.trim() || !qid.isValidGuid()}
-                                    className="cursor-pointer disabled:cursor-not-allowed"
-                                >
-                                    <ArrowIcon direction={e} className="w-5 h-5 text-gray-600 hover:text-black" />
-                                </button>
-                            )
-                        })}
-                    </div>
 
-                    <button
-                        onClick={
-                            async () => {
-                                if (await showConfirmModal({ title: "Deleting Question ?", text: `${qid}` })) {
-                                    await question_delete(user, selectedQuiz, qid)
-                                }
-                            }
-                        }
-                        disabled={!selectedQuiz?.trim() || !qid.trim().isValidGuid()}
-                        className={cn(tw.button, tw.primaryButton, "bg-red-500 ml-auto disabled:opacity-50 disabled:cursor-not-allowed")}
-                    >
-                        删除
-                    </button>
-                </div>
-
-                {/*  */}
+                <QuizEditor_Search
+                    user={user}
+                    quiz={selectedQuiz}
+                    qid={qid}
+                    setQid={setQid}
+                    setQnum={setQnum}
+                    onQuestionDelOk={async (msg) => {
+                        resetForm();
+                        showAlert(msg, "success");
+                        updateQACount();
+                    }}
+                    onQuestionDelFail={(msg) => { resetForm(); showAlert(msg); }}
+                />
 
                 <QuizEditor_Skills
                     user={user}
