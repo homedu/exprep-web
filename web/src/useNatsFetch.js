@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import "../../utils/util_str.js";
+import { getNatsConnection } from "../../net/natsClient.js";
 import {
     checkUser,
     countQA,

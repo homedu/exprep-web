@@ -17,7 +17,7 @@ import { QuizEditor_Skills } from "./QuizEditor_Skills.jsx";
  * -------------------
  * 选择题录入表单：
  *  - 1 个题干输入框
- *  - 8 个选项输入框，每个选项后有一个"正确答案"复选框
+ *  - 6 个选项输入框，每个选项后有一个"正确答案"复选框
  *  - 提交按钮：整理数据后调用 submitQuestionToServer()
  *  - 清空按钮：重置所有输入
  */
@@ -363,8 +363,8 @@ export default function QuizEditor({ user, selectedQuiz }) {
 
             <QuizEditorTitle
                 quiz={selectedQuiz}
-                questionCount={questionCount}
                 questionIdx={qnum}
+                questionCount={questionCount}
                 objQuestionCount={objQuestionCount}
                 subQuestionCount={subQuestionCount}
                 groupCount={0} // {listGroup?.length}

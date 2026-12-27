@@ -139,3 +139,12 @@ if (!String.prototype.isHTML) {
         return false;
     }
 }
+
+if (!String.prototype.decodeUnicodeEscapes) {
+    String.prototype.decodeUnicodeEscapes = function () {
+        const str = this.toString();
+        return str.replace(/\\+u([0-9a-fA-F]{4})/g, (_, hex) =>
+            String.fromCharCode(parseInt(hex, 16))
+        );
+    }
+}

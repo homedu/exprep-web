@@ -1,5 +1,6 @@
 import NS from "../config/nats-sub.json";
 import { hasProperty } from "../utils/utils.js";
+import "../utils/util_arr.js";
 import "../utils/util_str.js";
 import * as DefErr from "./defErr.js";
 import {
@@ -56,8 +57,9 @@ export const checkUser = async (user) => {
 export const listQuiz = async (user) => {
     const payload = user;
     try {
+        if (!payload) return [];
         const result = await reqNATS(NS.QUIZ_LIST, payload, { timeout: 10000 });
-        if (Array.isArray(result)) return result
+        if (Array.isArray(result)) return result;
         throw new NatsResponseParseError("返回非数组,格式错误", JSON.stringify(result));
     } catch (err) {
         throw new DefErr.QuizListError(
@@ -369,15 +371,7 @@ export const makeQuiz = async (user, quiz, qid, type, group, question, options, 
 
 export const fetchGroupRef = async (user, quiz, group, ...other_groups) => {
     const subject = other_groups.length ? NS.GROUPS_REF_FETCH : NS.GROUP_REF_FETCH;
-    const payload = other_groups.length ? {
-        user,
-        quiz,
-        groups: [group, ...other_groups],
-    } : {
-        user,
-        quiz,
-        group
-    }
+    const payload = other_groups.length ? { user, quiz, groups: [group, ...other_groups] } : { user, quiz, group }
     try {
         const result = await reqNATS(subject, payload, { timeout: 10000 });
         if (result === null || !result.status || !Object.hasOwn(result, 'content')) {
@@ -546,7 +540,7 @@ export const listGroupRef = async (user, quiz) => {
     }
 }
 
-// console.log(await listGroupRef("qmiao", "AZ-900"))
+// console.log(await listGroupRef("qmiao", "AZ-800"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
@@ -555,12 +549,10 @@ export const listSkill = async (user, quiz) => {
     try {
         const result = await reqNATS(NS.SKILL_LIST, payload, { timeout: 10000 });
         if (result === null || !result.status || !Object.hasOwn(result, 'skills')) {
-            throw new NatsResponseParseError(
-                "响应中缺少 status 或 skills 字段",
-                JSON.stringify(result)
-            );
+            throw new NatsResponseParseError("响应中缺少 status 或 skills 字段", JSON.stringify(result));
         }
-        return result.skills;
+        if (!Array.isArray(result.skills)) throw new NatsResponseParseError("返回格式错误", JSON.stringify(result));
+        return result.skills.decodeUnicodeEscapes()
     } catch (err) {
         throw new DefErr.SkillListError(
             `获取技能列表失败: ${describeError(err)}`,
