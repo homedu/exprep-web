@@ -408,9 +408,6 @@
   .mr-\[5px\] {
     margin-right: 5px;
   }
-  .mb-0 {
-    margin-bottom: 0px;
-  }
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
   }

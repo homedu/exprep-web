@@ -414,24 +414,12 @@ export default function QuizEditor({ user, selectedQuiz }) {
 
                 {/*  */}
 
-                {/* <div className="flex items-center gap-3 mt-6">
-                    <label className={cn(tw.label, "shrink-0 font-bold mt-0 mb-0")}>技能</label>
-                    <input
-                        type="text"
-                        value={skillStr}
-                        disabled={!selectedQuiz?.trim()}
-                        className={cn(tw.input, "w-full disabled:opacity-50 disabled:cursor-not-allowed")}
-                        onChange={(e) => setSkillStr(e.target.value)}
-                        placeholder="分号(;)分隔多个技能知识点"
-                    />
-                </div> */}
-
                 <QuizEditor_Skills
                     user={user}
                     quiz={selectedQuiz}
                     skills={skills}
                     setSkills={setSkills}
-                    onSkillSelFail={(msg) => { showAlert(msg, "warning") }}
+                    onSkillNewFail={(msg) => { showAlert(msg, "warning") }}
                 />
 
                 <QuizEditor_Group

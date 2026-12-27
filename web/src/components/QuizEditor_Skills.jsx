@@ -1,12 +1,9 @@
 import { useState, useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
-import path from "path";
 import { styles as tw } from "./styles.js";
-import { arraysEqualUnordered, cn, joinUrl } from "../../../utils/utils.js";
+import { arraysEqualUnordered, cn } from "../../../utils/utils.js";
 import { showSimpleInputModal } from "../utils/ShowSimpleInputModal.jsx";
 import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
-import { showWangEditorModal, makeUploadConfig } from "../utils/ShowWangEditorModal.jsx";
-import { IP_SVR_UPLOAD } from "../../../config/ip.js";
 import { useNatsFetch } from "../useNatsFetch.js";
 import { X } from "lucide-react";
 
@@ -45,13 +42,11 @@ export function QuizEditor_Skills({
     quiz = "",
     skills = [],
     setSkills = null,
-    onSkillSelFail = null,
+    onSkillNewFail = null,
     sig_submit = 0
 }) {
 
-    const { loading, connError,
-        list_skill,
-    } = useNatsFetch();
+    const { loading, connError, list_skill } = useNatsFetch();
 
     ////////////////////////////////////////////////////////////////////////
 
@@ -62,44 +57,34 @@ export function QuizEditor_Skills({
         gcTime: 0,
     });
 
-    const { data: LIST_SKILL_REF = [], refetch: refetch_lsr } = useQuery({
-        queryKey: ['LIST_SKILL_REF', user, quiz],
-        queryFn: () => null, // list_skill_ref(user, quiz),
-        staleTime: 0,
-        gcTime: 0,
-    });
-
-    const [listSkill, setListSkill] = useState([]); // page options ( may add or remove )
-    const [listSkillRef, setListSkillRef] = useState(LIST_SKILL_REF);
+    const [listSkillOpt, setListSkillOpt] = useState([]); // page options ( may add or remove )
 
     useEffect(() => {
-        setListSkill(LIST_SKILL)
-        setListSkillRef(LIST_SKILL_REF)
-    }, [LIST_SKILL, LIST_SKILL_REF])
+        setListSkillOpt(LIST_SKILL)
+    }, [LIST_SKILL])
 
     useEffect(() => {
         (async () => {
             sig_submit && await refetch_ls()
-            sig_submit && await refetch_lsr()
         })()
     }, [sig_submit])
 
     ////////////////////////////////////////////////////////////////////////
 
-    const [selSkill, setSelSkill] = useState("");   // current selected skill
-    const [selSkills, setSelSkills] = useState([]); // selected skills
+    const [selSkill, setSelSkill] = useState("");   // current ready to select skill
+    const [selectedSkills, setSelectedSkills] = useState([]); // selected skills
 
     useEffect(() => {
-        !arraysEqualUnordered(skills, selSkills) && setSelSkills(skills) // IN
+        !arraysEqualUnordered(skills, selectedSkills) && setSelectedSkills(skills) // IN
     }, [skills])
 
     useEffect(() => {
-        !arraysEqualUnordered(skills, selSkills) && setSkills?.(selSkills) // OUT
-    }, [selSkills])
+        !arraysEqualUnordered(skills, selectedSkills) && setSkills?.(selectedSkills) // OUT
+    }, [selectedSkills])
 
     const handleRemove = (skill, index) => {
         console.log("被删除的标签：", skill, "下标：", index);
-        setSelSkills((prev) => prev.filter((s) => s !== skill));
+        setSelectedSkills((prev) => prev.filter((s) => s !== skill));
     };
 
     return (
@@ -115,93 +100,54 @@ export function QuizEditor_Skills({
                     className={cn(tw.input, "w-75 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed")}
                 >
                     <option value=''>选择技能类别</option>
-                    {LIST_SKILL?.sort().map((s) => (<option key={s} value={s} className="bg-green-100">{s}</option>))}
-                    {/* {LIST_GROUP_REF?.filter((g) => !LIST_GROUP.includes(g)).sort().map((g) => (<option key={g} value={g} className="bg-blue-100">{g}</option>))} */}
-                    {/* {listGroup?.filter((g) => !LIST_GROUP.includes(g) && !LIST_GROUP_REF.includes(g)).sort().map((g) => (<option key={g} value={g}>{g}</option>))} */}
+                    {listSkillOpt?.sort().map((s) => (<option key={s} value={s} className="bg-green-100">{s}</option>))}
                 </select>
 
                 <button
-                    disabled={!quiz?.trim()}
+                    disabled={!quiz?.trim() || !selSkill.trim() || selectedSkills.includes(selSkill)}
                     className={cn(tw.button, tw.primaryButton, "bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed")}
                     onClick={() => {
-                        if (selSkills.includes(selSkill)) {
-                            onSkillSelFail(`${selSkill} already exists`)
-                        } else {
-                            setSelSkills((prev) => [selSkill, ...prev])
-                        }
+                        setSelectedSkills((prev) => [selSkill, ...prev]) // 提交前的所有选择 !
                         setSelSkill("")
                     }}
                 >
                     添加
                 </button>
 
-                {/* <button
-                disabled={!quiz?.trim()}
-                className={cn(tw.button, tw.primaryButton, "bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed")}
-                onClick={async () => {
-                    let grp = await showSimpleInputModal({ title: "新建题目组", label: "" });
-                    if (!grp) return
-                    grp = grp.replace(/[\s-]+/g, '-');
-                    if (listGroup?.includes(grp) || listGroupRef?.includes(grp)) { // 即便前端已经包含，也不可再添加
-                        onGroupNewFail?.(`${grp} exists already`);
-                        return;
-                    }
-                    setListGroup([grp, ...listGroup]); // 仅仅前端更改，后端未变
-                    setGroup(grp); // Send 'Group' OUT
-                }}
-            >
-                新建
-            </button>
+                <button
+                    disabled={!quiz?.trim()}
+                    className={cn(tw.button, tw.primaryButton, "bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed")}
+                    onClick={async () => {
+                        let skill = await showSimpleInputModal({ title: "新建技能类别", label: "" });
+                        if (!skill) return
+                        skill = skill.replace(/[\s-]+/g, '-');
+                        if (listSkillOpt?.includes(skill)) { // 前端已经包含，也不可再添加
+                            onSkillNewFail?.(`${skill} already in list`);
+                            return;
+                        }
+                        setListSkillOpt([skill, ...listSkillOpt]); // 仅仅前端更改，后端未变
+                        setSelSkill(skill)
+                    }}
+                >
+                    新建
+                </button>
 
-            <button onClick={async () => {
-                const content = await fetch_group_ref(user, quiz, group)
-                const dir_image = path.join(user, quiz, "GC", group, "image");
-                const dir_video = path.join(user, quiz, "GC", group, "video");
-                const result = await showWangEditorModal({
-                    title: group,
-                    defaultValue: content,
-                    editorConfig: makeUploadConfig(joinUrl(IP_SVR_UPLOAD), { dir_image, dir_video }),
-                });
-                if (result !== null) {
-                    await save_group_ref(user, quiz, group, result.html);
-                    await refetch_lg();
-                    await refetch_lgr();
-                }
-            }}
-                disabled={!quiz?.trim() || !group.trim()}
-                className={cn(tw.button, tw.primaryButton, "bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed")}
-            >
-                编辑
-            </button>
-
-            <button
-                onClick={
-                    async () => {
-                        if (await showConfirmModal({ title: "Deleting Group Reference ?", text: `${group}` })) {
-                            if (LIST_GROUP?.includes(group)) {
-                                onGroupDelFail?.(`${group} 被引用中, 不能删除`);
-                                return;
-                            }
-                            try {
-                                await delete_group_ref(user, quiz, group);
-                                await refetch_lg();
-                                await refetch_lgr();
-                                setGroup(""); // Send 'Group' OUT
-                                onGroupDelOk?.(`${group} 删除成功`);
-                            } catch (err) {
-                                onGroupDelFatal?.(`${group} 删除失败`);
+                <button
+                    onClick={
+                        async () => {
+                            if (await showConfirmModal({ title: "Deleting Skill ?", text: `${selSkill}` })) {
+                                setListSkillOpt(prev => prev.filter(item => item !== selSkill))
                             }
                         }
                     }
-                }
-                disabled={!quiz?.trim() || !group.trim()}
-                className={cn(tw.button, tw.primaryButton, " ml-auto bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed")}
-            >
-                删除
-            </button> */}
+                    disabled={!quiz?.trim() || !selSkill.trim() || selectedSkills.includes(selSkill) || LIST_SKILL.includes(selSkill)}
+                    className={cn(tw.button, tw.primaryButton, " ml-auto bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed")}
+                >
+                    删除
+                </button>
 
             </div>
-            {selSkills.length > 0 && <TagContainer skills={selSkills} onRemove={handleRemove} className="mt-2 ml-9" />}
+            {selectedSkills.length > 0 && <TagContainer skills={selectedSkills} onRemove={handleRemove} className="mt-2 ml-9" />}
         </>
     )
 }
