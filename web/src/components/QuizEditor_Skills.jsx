@@ -65,7 +65,10 @@ export function QuizEditor_Skills({
 
     useEffect(() => {
         (async () => {
-            sig_submit && await refetch_ls()
+            if (sig_submit) {
+                setSelectedSkills([]) // 提交后清空前端已选择
+                await refetch_ls() // 提交后读取后台重新刷新 SKILL_LIST
+            }
         })()
     }, [sig_submit])
 
@@ -75,7 +78,7 @@ export function QuizEditor_Skills({
     const [selectedSkills, setSelectedSkills] = useState([]); // selected skills
 
     useEffect(() => {
-        !arraysEqualUnordered(skills, selectedSkills) && setSelectedSkills(skills) // IN
+        skills.length > 0 && !arraysEqualUnordered(skills, selectedSkills) && setSelectedSkills(skills) // IN
     }, [skills])
 
     useEffect(() => {
@@ -83,8 +86,8 @@ export function QuizEditor_Skills({
     }, [selectedSkills])
 
     const handleRemove = (skill, index) => {
-        console.log("被删除的标签：", skill, "下标：", index);
-        setSelectedSkills((prev) => prev.filter((s) => s !== skill));
+        // console.log("被删除的标签：", skill, "下标：", index);
+        setSelectedSkills((prev) => prev.filter(s => s !== skill));
     };
 
     return (
@@ -97,17 +100,18 @@ export function QuizEditor_Skills({
                     value={selSkill}
                     onChange={(e) => { setSelSkill(e.target.value) }}
                     disabled={connError || loading || !quiz?.trim()}
-                    className={cn(tw.input, "w-75 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed")}
+                    className={cn(tw.input, "w-80 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed")}
                 >
                     <option value=''>选择技能类别</option>
-                    {listSkillOpt?.sort().map((s) => (<option key={s} value={s} className="bg-green-100">{s}</option>))}
+                    {listSkillOpt?.filter(s => LIST_SKILL.includes(s)).sort().map(s => (<option key={s} value={s} className="bg-green-100">{s}</option>))}
+                    {listSkillOpt?.filter(s => !LIST_SKILL.includes(s)).sort().map(s => (<option key={s} value={s} className="bg-blue-100">{s}</option>))}
                 </select>
 
                 <button
                     disabled={!quiz?.trim() || !selSkill.trim() || selectedSkills.includes(selSkill)}
                     className={cn(tw.button, tw.primaryButton, "bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed")}
                     onClick={() => {
-                        setSelectedSkills((prev) => [selSkill, ...prev]) // 提交前的所有选择 !
+                        setSelectedSkills((prev) => [...prev, selSkill]) // 提交前的所有选择 !
                         setSelSkill("")
                     }}
                 >

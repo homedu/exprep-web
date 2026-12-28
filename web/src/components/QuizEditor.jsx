@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { cn } from "../../../utils/utils.js"
 import "../../../utils/util_str.js";
 import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
-import RichTextEditor from "../utils/RichTextEditor.jsx";
 import { styles as tw } from "./styles.js";
 import { useNatsFetch } from "../useNatsFetch.js";
 import { useAlert } from "../utils/alert/useAlert.js";
@@ -11,6 +10,9 @@ import { QuizEditorTitle } from "./QuizTitle.jsx";
 import { QuizEditor_Search } from "./QuizEditor_Search.jsx";
 import { QuizEditor_Group } from "./QuizEditor_Group.jsx";
 import { QuizEditor_Skills } from "./QuizEditor_Skills.jsx";
+import { QuizEditor_QType } from "./QuizEditor_QType.jsx";
+import { QuizEditor_Question } from "./QuizEditor_Question.jsx";
+
 
 /**
  * QuestionUploadForm
@@ -32,13 +34,7 @@ const INITIAL_SET_OPT_COUNT_BY = { MANUAL: false, FETCH: false };
 
 export default function QuizEditor({ user, selectedQuiz }) {
     const { alertState, showAlert, hideAlert } = useAlert(6000);
-    const { loading, connError,
-        count_qa,
-        fetch_question,
-        delete_question,
-        fetch_prevnext_qid,
-        make_quiz,
-    } = useNatsFetch();
+    const { count_qa, fetch_question, fetch_prevnext_qid, make_quiz } = useNatsFetch();
 
     const isQuizReady = !!selectedQuiz && selectedQuiz?.trim() !== "";
 
@@ -59,9 +55,12 @@ export default function QuizEditor({ user, selectedQuiz }) {
     const [fillCount, setFillCount] = useState(0);
     const [skills, setSkills] = useState([]);
     const [submitting, setSubmitting] = useState(false);
-    const [submittingTm, setSubmittingTm] = useState(0); // 提交后方便告知子组件
+    const [submittingTm, setSubmittingTm] = useState(0);     // 提交后方便告知子组件
+    const [keepSkills, setKeepSkills] = useState(false);     // 提交后保留选择的技能
+    const [keepGroup, setKeepGroup] = useState(false);       // 提交后保留题目组类
+    const [keepQType, setKeepQType] = useState(false);       // 提交后保留题目类型
     const [keepQuestion, setKeepQuestion] = useState(false); // 提交后保留题目内容
-    const [keepOptions, setKeepOptions] = useState(false); // 提交后保留选项内容
+    const [keepOptions, setKeepOptions] = useState(false);   // 提交后保留选项内容
 
     const SetOptCountBy = (by) => {
         if (by in INITIAL_SET_OPT_COUNT_BY) {
@@ -154,9 +153,10 @@ export default function QuizEditor({ user, selectedQuiz }) {
             const id = await make_quiz(user, selectedQuiz, qid, type, group, question, opts, answers, skills, questionFieldType, evalMode);
             resetForm();
             updateQACount();
-            setQid("");
             setSubmittingTm(Date.now()); // tell <Other-Element/>
-            await question_fetch(user, selectedQuiz, id, { question: !keepQuestion, option: !keepOptions }); // 提交后的刷新，某些字段需要清空，方便继续录入下一题
+            await question_fetch(user, selectedQuiz, id,
+                { question: !keepQuestion, option: !keepOptions, skills: !keepSkills, group: !keepGroup, qtype: !keepQType } // 提交后刷新，某些字段需要清空，方便继续录入下一题
+            );
             showAlert(`提交成功! 题目ID: ${id}`, "success");
         } catch (err) {
             showAlert("提交失败!");
@@ -179,7 +179,7 @@ export default function QuizEditor({ user, selectedQuiz }) {
                 const qText = fields[+fields[4]].fromLiteral();
                 const qOptions = fields.slice(+fields[5], +fields[6] - 1).filter(o => o.trim()); // "- 1" is skip "A:" 
                 const qAnswers = fields.slice(+fields[6], +fields[7] - 1).filter(a => a.trim()); // "- 1" is skip "S:"
-                const qSkills = fields.slice(+fields[7]);
+                const qSkills = fields.slice(+fields[7]).filter(s => s.trim());
                 const qFieldType = fields[8]; // "TXT" or "BIN"
 
                 const ref_id = fields[9];
@@ -193,9 +193,9 @@ export default function QuizEditor({ user, selectedQuiz }) {
                 // console.log("A:", qAnswers);
                 // console.log("S:", qSkills);
 
-                setSelectedQuestionType(qType);
-                setGroup(qGroup);
-                setSkills(qSkills);
+                setSelectedQuestionType(clearMap?.qtype ? "SS" : qType);
+                setGroup(clearMap?.group ? "" : qGroup);
+                setSkills(clearMap?.skills ? [] : qSkills);
                 setQuestion(clearMap?.question ? "" : qText);
                 setQuestionFieldType(qFieldType || "TXT");
                 setEvalMode(eval_mode || "OBJ");
@@ -350,6 +350,7 @@ export default function QuizEditor({ user, selectedQuiz }) {
                         updateQACount();
                     }}
                     onQuestionDelFail={(msg) => { resetForm(); showAlert(msg); }}
+                    sig_submit={submittingTm}
                 />
 
                 <QuizEditor_Skills
@@ -358,6 +359,7 @@ export default function QuizEditor({ user, selectedQuiz }) {
                     skills={skills}
                     setSkills={setSkills}
                     onSkillNewFail={(msg) => { showAlert(msg, "warning") }}
+                    sig_submit={submittingTm}
                 />
 
                 <QuizEditor_Group
@@ -373,61 +375,25 @@ export default function QuizEditor({ user, selectedQuiz }) {
                     sig_submit={submittingTm}
                 />
 
-                <div className="flex items-center mt-4 mb-4">
-                    <div className="flex items-center gap-3">
-                        <label className={cn(tw.label, "font-bold")}>题型</label>
-                        <select
-                            value={selectedQuestionType}
-                            onChange={(e) => {
-                                setSelectedQuestionType(e.target.value)
-                                if (e.target.value === 'WR') { // 写作题肯定是主观题
-                                    setEvalMode("SUB")
-                                }
-                            }}
-                            disabled={connError || loading || !selectedQuiz?.trim()}
-                            className={cn(tw.input, "w-45 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed")}
-                        >
-                            <>
-                                <option value='' disabled hidden>题型</option>
-                                <option value='SS'>单选题</option>
-                                <option value='MS'>多选题</option>
-                                <option value='FI'>填空题</option>
-                                <option value='WR'>写作题</option>
-                            </>
-                        </select>
-                    </div>
+                <QuizEditor_QType
+                    selectedQuestionType={selectedQuestionType}
+                    setSelectedQuestionType={setSelectedQuestionType}
+                    setEvalMode={setEvalMode}
+                    sig_submit={submittingTm}
+                />
 
-                    <label className={cn(tw.label, "block font-bold ml-auto")}>
-                        <span className="me-1">提交后保留内容</span>
-                        <input
-                            type='checkbox'
-                            name="keep-question"
-                            checked={keepQuestion}
-                            onChange={(e) => setKeepQuestion(e.target.checked)}
-                        />
-                    </label>
-                </div>
-
-                <RichTextEditor
-                    className={tw.textarea}
-                    value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
-                    onBlur={(e) => setQuestion(e.target.value.trim())}
-                    placeholder="输入题目内容"
-                    rows={3}
+                <QuizEditor_Question
+                    keepQuestion={keepQuestion}
+                    question={question}
+                    setKeepQuestion={setKeepQuestion}
+                    setQuestion={setQuestion}
+                    QType={QType}
+                    evalMode={evalMode}
+                    setEvalMode={setEvalMode}
+                    sig_submit={submittingTm}
                 />
 
                 <div className="flex items-center gap-2 mt-5">
-                    <label className={cn(tw.label, "block font-bold", QType.OPT && "hidden")}>
-                        <span className={cn("me-2")}>主观题 ?</span>
-                        <input
-                            type='checkbox'
-                            name="subjective-answer"
-                            disabled={QType.OPT || QType.WR} // 选择题只能是客观题；写作题只能是主观题；两种情况都不可更改
-                            checked={evalMode === "SUB"}
-                            onChange={(e) => setEvalMode(QType.FI && e.target.checked ? "SUB" : "OBJ")} // 只可针对填空题设置主客观
-                        />
-                    </label>
                     <div className="ml-auto">
                         <label className={cn(tw.label, "font-bold me-1")}>答案数量</label>
                         <input
