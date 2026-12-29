@@ -2,7 +2,7 @@ import { cn } from "../../../utils/utils.js"
 import { styles as tw } from "./styles.js";
 import "../../../utils/util_str.js";
 import { ArrowIcon } from "../icons.js";
-import { useNatsFetch } from "../useNatsFetch.js";
+import { useNet } from "../useNet.js";
 import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
 
 export function QuizEditor_Search({
@@ -15,10 +15,10 @@ export function QuizEditor_Search({
     onQuestionDelFail = null,
 }) {
 
-    const { delete_question, fetch_prevnext_qid } = useNatsFetch();
+    const { api } = useNet();
 
-    const qid_prevnext_fetch = async (user, quiz, qid, pn) => {
-        const r = await fetch_prevnext_qid(user, quiz, qid);
+    const qidPrevNextFetch = async (user, quiz, qid, pn) => {
+        const r = await api.fetch_prevnext_qid(user, quiz, qid);
         if (r.success === true && r.status === "found") {
             if (["P", "p", "U", "u"].some(p => p === pn)) {
                 setQid(r.prev.id)
@@ -31,9 +31,9 @@ export function QuizEditor_Search({
         }
     }
 
-    const question_delete = async (user, quiz, qid) => {
+    const questionDelete = async (user, quiz, qid) => {
         try {
-            const result = await delete_question(user, quiz, qid.trim());
+            const result = await api.delete_question(user, quiz, qid.trim());
             if (result.status === "success") {
                 onQuestionDelOk?.();
             } else if (result.status === "failure") {
@@ -60,7 +60,7 @@ export function QuizEditor_Search({
                     return (
                         <button
                             key={i}
-                            onClick={async () => { await qid_prevnext_fetch?.(user, quiz, qid, e) }}
+                            onClick={async () => { await qidPrevNextFetch?.(user, quiz, qid, e) }}
                             disabled={!quiz?.trim() || !qid.isValidGuid()}
                             className="cursor-pointer disabled:cursor-not-allowed"
                         >
@@ -74,7 +74,7 @@ export function QuizEditor_Search({
                 onClick={
                     async () => {
                         if (await showConfirmModal({ title: "Deleting Question ?", text: `${qid}` })) {
-                            await question_delete?.(user, quiz, qid)
+                            await questionDelete?.(user, quiz, qid)
                         }
                     }
                 }

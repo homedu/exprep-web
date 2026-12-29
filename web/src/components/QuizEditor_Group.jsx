@@ -7,7 +7,7 @@ import { showSimpleInputModal } from "../utils/ShowSimpleInputModal.jsx";
 import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
 import { showWangEditorModal, makeUploadConfig } from "../utils/ShowWangEditorModal.jsx";
 import { IP_SVR_UPLOAD } from "../../../config/ip.js";
-import { useNatsFetch } from "../useNatsFetch.js";
+import { useNet } from "../useNet.js";
 
 export function QuizEditor_Group({
     user = "",
@@ -22,24 +22,18 @@ export function QuizEditor_Group({
     sig_submit = 0
 }) {
 
-    const { loading, connError,
-        save_group_ref,
-        fetch_group_ref,
-        list_group,
-        list_group_ref,
-        delete_group_ref,
-    } = useNatsFetch();
+    const { loading, connError, api } = useNet();
 
     const { data: LIST_GROUP = [], refetch: refetch_lg } = useQuery({
         queryKey: ['LIST_GROUP', user, quiz],
-        queryFn: () => list_group(user, quiz),
+        queryFn: () => api.list_group(user, quiz),
         staleTime: 0,
         gcTime: 0,
     });
 
     const { data: LIST_GROUP_REF = [], refetch: refetch_lgr } = useQuery({
         queryKey: ['LIST_GROUP_REF', user, quiz],
-        queryFn: () => list_group_ref(user, quiz),
+        queryFn: () => api.list_group_ref(user, quiz),
         staleTime: 0,
         gcTime: 0,
     });
@@ -95,7 +89,7 @@ export function QuizEditor_Group({
             </button>
 
             <button onClick={async () => {
-                const content = await fetch_group_ref(user, quiz, group)
+                const content = await api.fetch_group_ref(user, quiz, group)
                 const dir_image = path.join(user, quiz, "GC", group, "image");
                 const dir_video = path.join(user, quiz, "GC", group, "video");
                 const result = await showWangEditorModal({
@@ -104,7 +98,7 @@ export function QuizEditor_Group({
                     editorConfig: makeUploadConfig(joinUrl(IP_SVR_UPLOAD), { dir_image, dir_video }),
                 });
                 if (result !== null) {
-                    await save_group_ref(user, quiz, group, result.html);
+                    await api.save_group_ref(user, quiz, group, result.html);
                     await refetch_lg();
                     await refetch_lgr();
                 }
@@ -124,7 +118,7 @@ export function QuizEditor_Group({
                                 return;
                             }
                             try {
-                                await delete_group_ref(user, quiz, group);
+                                await api.delete_group_ref(user, quiz, group);
                                 await refetch_lg();
                                 await refetch_lgr();
                                 setGroup(""); // Send 'Group' OUT

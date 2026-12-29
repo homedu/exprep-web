@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useNatsFetch } from './useNatsFetch.js';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useNet } from "./useNet.js";
 import { useAlert } from "./utils/alert/useAlert.js";
 import { AlertBanner } from "./utils/alert/AlertBanner.jsx";
 
@@ -8,13 +8,13 @@ export default function LoginPage() {
     const { alertState, showAlert, hideAlert } = useAlert(2000);
     const [username, setUsername] = useState('');
     const navigate = useNavigate();
-    const { check_user } = useNatsFetch();
+    const { api } = useNet();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         const trimmed = username.trim();
         if (!trimmed) return;
-        if (!(await check_user(trimmed))) {
+        if (!(await api.check_user(trimmed))) {
             showAlert(`无效登录信息 - ${trimmed}`, "warning");
             return;
         }

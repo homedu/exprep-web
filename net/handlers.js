@@ -33,7 +33,7 @@ function describeError(err) {
     return errN ? errN : (errF ? errF : err?.message ?? String(err))
 }
 
-export const checkUser = async (user) => {
+export const check_user = async (user) => {
     const payload = user;
     try {
         const result = await reqNATS(NS.USER_CHECK, payload, { timeout: 10000 });
@@ -49,12 +49,12 @@ export const checkUser = async (user) => {
     }
 }
 
-// console.log(await checkUser("*USER-LIST*"))
-// console.log(await checkUser("qmiao"))
+// console.log(await check_user("*USER-LIST*"))
+// console.log(await check_user("qmiao"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const listQuiz = async (user) => {
+export const list_quiz = async (user) => {
     const payload = user;
     try {
         if (!payload) return [];
@@ -70,11 +70,11 @@ export const listQuiz = async (user) => {
     }
 }
 
-// console.log(await listQuiz("haolin"))
+// console.log(await list_quiz("haolin"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const fetchQuestion = async (user, quiz, qid) => {
+export const fetch_question = async (user, quiz, qid) => {
     const payload = { user, quiz, qid };
     try {
         return await reqNATS(NS.QUESTION_FETCH, payload, { timeout: 10000 });
@@ -87,11 +87,11 @@ export const fetchQuestion = async (user, quiz, qid) => {
     }
 }
 
-// console.log(await fetchQuestion("qmiao", "AZ-900", "53ee6d5b-a294-4e85-b59a-1469928cd6e4"))
+// console.log(await fetch_question("qmiao", "AZ-900", "53ee6d5b-a294-4e85-b59a-1469928cd6e4"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const deleteQuestion = async (user, quiz, qid) => {
+export const delete_question = async (user, quiz, qid) => {
     const payload = { user, quiz, qid };
     try {
         return await reqNATS(NS.QUESTION_DELETE, payload, { timeout: 10000 });
@@ -104,11 +104,11 @@ export const deleteQuestion = async (user, quiz, qid) => {
     }
 }
 
-// console.log(await deleteQuestion("qmiao", "AZ-900", "53ee6d5b-a294-4e85-b59a-1469928cd6e5"))
+// console.log(await delete_question("qmiao", "AZ-900", "53ee6d5b-a294-4e85-b59a-1469928cd6e5"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const rateQuestion = async (user, quiz, qid, rating, evalMode) => {
+export const rate_question = async (user, quiz, qid, rating, evalMode) => {
     const payload = { user, quiz, qid, rating, evalMode };
     try {
         return await reqNATS(NS.QUESTION_RATE, payload, { timeout: 10000 });
@@ -121,11 +121,11 @@ export const rateQuestion = async (user, quiz, qid, rating, evalMode) => {
     }
 }
 
-// console.log(await rateQuestion("qmiao", "AZ-900", "53ee6d5b-a294-4e85-b59a-1469928cd6e4", 3, "SUB"))
+// console.log(await rate_question("qmiao", "AZ-900", "53ee6d5b-a294-4e85-b59a-1469928cd6e4", 3, "SUB"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const fetchQuestionRate = async (user, quiz, qid = 0) => {
+export const fetch_rate_on_question = async (user, quiz, qid = 0) => {
     const subject = qid == 0 ? NS.QUESTIONS_RATE_FETCH : NS.QUESTION_RATE_FETCH;
     const payload = qid == 0 ? { user, quiz } : { user, quiz, qid };
     try {
@@ -139,12 +139,12 @@ export const fetchQuestionRate = async (user, quiz, qid = 0) => {
     }
 }
 
-// console.log(await fetchQuestionRate("qmiao", "AZ-900", "53ee6d5b-a294-4e85-b59a-1469928cd6e4"))
-// console.log(await fetchQuestionRate("qmiao", "AZ-900"))
+// console.log(await fetch_rate_on_question("qmiao", "AZ-900", "53ee6d5b-a294-4e85-b59a-1469928cd6e4"))
+// console.log(await fetch_rate_on_question("qmiao", "AZ-900"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const fetchPrevNextQid = async (user, quiz, qid) => {
+export const fetch_prevnext_qid = async (user, quiz, qid) => {
     const payload = { user, quiz, qid };
     try {
         return await reqNATS(NS.QID_PREVNEXT, payload, { timeout: 10000 });
@@ -157,11 +157,11 @@ export const fetchPrevNextQid = async (user, quiz, qid) => {
     }
 }
 
-// console.log(await fetchPrevNextQid("qmiao", "AZ-900", "53ee6d5b-a294-4e85-b59a-1469928cd6e4"))
+// console.log(await fetch_prevnext_qid("qmiao", "AZ-900", "53ee6d5b-a294-4e85-b59a-1469928cd6e4"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const countQA = async (user, quiz, count_type = "raw") => {
+export const count_qa = async (user, quiz, count_type = "raw") => {
     const payload = { user, quiz };
     try {
         const result = await reqNATS(NS.QA_COUNT, payload, { timeout: 10000 });
@@ -187,13 +187,13 @@ export const countQA = async (user, quiz, count_type = "raw") => {
     }
 }
 
-// console.log(await countQA("qmiao", "*ALL*"))
-// console.log(await countQA("qmiao", "AZ-900"))
-// console.log(await countQA("qmiao", "AZ-900", "question_obj_count"))
+// console.log(await count_qa("qmiao", "*ALL*"))
+// console.log(await count_qa("qmiao", "AZ-900"))
+// console.log(await count_qa("qmiao", "AZ-900", "question_obj_count"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const fetchQuiz = async (user, quiz, count) => {
+export const fetch_quiz = async (user, quiz, count) => {
     const payload = { user, quiz, count };
     let path = "";
 
@@ -230,11 +230,11 @@ export const fetchQuiz = async (user, quiz, count) => {
     }
 }
 
-// console.log(await fetchQuiz("qmiao", "AZ-900", "2"))
+// console.log(await fetch_quiz("qmiao", "AZ-900", "2"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const recordAnswer = async (user, quiz, ids_correct, ids_incorrect, ids_blank) => {
+export const record_answer = async (user, quiz, ids_correct, ids_incorrect, ids_blank) => {
     const payload = {
         user,
         quiz,
@@ -261,7 +261,7 @@ export const recordAnswer = async (user, quiz, ids_correct, ids_incorrect, ids_b
     }
 }
 
-// r = await recordAnswer("qmiao", "AZ-900",
+// r = await record_answer("qmiao", "AZ-900",
 //     ["a8dce777-37a1-417a-b5f3-3c283e12c102"],
 //     ["008b9620-7ac7-4b17-9a4f-3e178c6a0c08", "008b9620-7ac7-4b17-9a4f-3e178c6a0c18"],
 //     ["53ee6d5b-a294-4e85-b59a-1469928cd6e4"]
@@ -270,7 +270,7 @@ export const recordAnswer = async (user, quiz, ids_correct, ids_incorrect, ids_b
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const newQuiz = async (user, quiz) => {
+export const new_quiz = async (user, quiz) => {
     const payload = { user, quiz }
     try {
         const result = await reqNATS(NS.QUIZ_NEW, payload, { timeout: 10000 });
@@ -290,11 +290,11 @@ export const newQuiz = async (user, quiz) => {
     }
 }
 
-// console.log(await newQuiz("qmiao", "AZ-800"))
+// console.log(await new_quiz("qmiao", "AZ-800"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const deleteQuiz = async (user, quiz) => {
+export const delete_quiz = async (user, quiz) => {
     const payload = { user, quiz }
     try {
         const result = await reqNATS(NS.QUIZ_DELETE, payload, { timeout: 10000 });
@@ -314,11 +314,11 @@ export const deleteQuiz = async (user, quiz) => {
     }
 }
 
-// console.log(await deleteQuiz("qmiao", "AZ-700"))
+// console.log(await delete_quiz("qmiao", "AZ-700"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const makeQuiz = async (user, quiz, qid, type, group, question, options, answers, skills, question_field_type, eval_mode) => {
+export const make_quiz = async (user, quiz, qid, type, group, question, options, answers, skills, question_field_type, eval_mode) => {
     if (!qid.isValidGuid()) {
         qid = "";               // backend will make an id for empty qid
     }
@@ -362,14 +362,14 @@ export const makeQuiz = async (user, quiz, qid, type, group, question, options, 
     }
 }
 
-// r = await makeQuiz("qmiao", "AZ-800", "", "SS", "A-GRP",
+// r = await make_quiz("qmiao", "AZ-800", "", "SS", "A-GRP",
 //     "question1", ["OPT-1", "OPT-2", "OPT-33"], ["OPT-3"],
 //     ["S1", "S2"], "TXT", "OBJ")
 // console.log(r)
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const fetchGroupRef = async (user, quiz, group, ...other_groups) => {
+export const fetch_group_ref = async (user, quiz, group, ...other_groups) => {
     const subject = other_groups.length ? NS.GROUPS_REF_FETCH : NS.GROUP_REF_FETCH;
     const payload = other_groups.length ? { user, quiz, groups: [group, ...other_groups] } : { user, quiz, group }
     try {
@@ -390,11 +390,11 @@ export const fetchGroupRef = async (user, quiz, group, ...other_groups) => {
     }
 }
 
-// console.log(await fetchGroupRef("qmiao", "AZ-900", "GROUP", "GTEST"))
+// console.log(await fetch_group_ref("qmiao", "AZ-900", "GROUP", "GTEST"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const deleteGroupRef = async (user, quiz, group) => {
+export const delete_group_ref = async (user, quiz, group) => {
     const payload = { user, quiz, group };
     try {
         const result = await reqNATS(NS.GROUP_REF_DELETE, payload, { timeout: 10000 });
@@ -414,11 +414,11 @@ export const deleteGroupRef = async (user, quiz, group) => {
     }
 }
 
-// console.log(await deleteGroupRef("qmiao", "AZ-900", "sdw"))
+// console.log(await delete_group_ref("qmiao", "AZ-900", "sdw"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const saveGroupRef = async (user, quiz, group, content) => {
+export const save_group_ref = async (user, quiz, group, content) => {
     const payload = {
         user, quiz, group,
         content: content.toLiteral(),
@@ -441,11 +441,11 @@ export const saveGroupRef = async (user, quiz, group, content) => {
     }
 }
 
-// console.log(await saveGroupRef("qmiao", "AZ-900", "sdw", "<p>LSDJOIE</p>"))
+// console.log(await save_group_ref("qmiao", "AZ-900", "sdw", "<p>LSDJOIE</p>"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const fetchQuestionNote = async (user, quiz, qid) => {
+export const fetch_question_note = async (user, quiz, qid) => {
     const payload = { user, quiz, qid };
     try {
         const result = await reqNATS(NS.QUESTION_NOTE_FETCH, payload, { timeout: 10000 });
@@ -465,11 +465,11 @@ export const fetchQuestionNote = async (user, quiz, qid) => {
     }
 }
 
-// console.log(await fetchQuestionNote("qmiao", "AZ-900", "a8dce777-37a1-417a-b5f3-3c283e12c102"))
+// console.log(await fetch_question_note("qmiao", "AZ-900", "a8dce777-37a1-417a-b5f3-3c283e12c102"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const saveQuestionNote = async (user, quiz, qid, note) => {
+export const save_question_note = async (user, quiz, qid, note) => {
     const payload = {
         user, quiz, qid,
         note: note.toLiteral(),
@@ -492,11 +492,11 @@ export const saveQuestionNote = async (user, quiz, qid, note) => {
     }
 }
 
-// console.log(await saveQuestionNote("qmiao", "AZ-900", "c29cd93e-d4b0-433f-8de5-7b587c17b9bd", "NOTE-TEST-122"))
+// console.log(await save_question_note("qmiao", "AZ-900", "c29cd93e-d4b0-433f-8de5-7b587c17b9bd", "NOTE-TEST-122"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const listGroup = async (user, quiz) => {
+export const list_group = async (user, quiz) => {
     const payload = { user, quiz }
     try {
         const result = await reqNATS(NS.GROUP_LIST, payload, { timeout: 10000 });
@@ -516,11 +516,11 @@ export const listGroup = async (user, quiz) => {
     }
 }
 
-// console.log(await listGroup("qmiao", "AZ-900"))
+// console.log(await list_group("qmiao", "AZ-900"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const listGroupRef = async (user, quiz) => {
+export const list_group_ref = async (user, quiz) => {
     const payload = { user, quiz }
     try {
         const result = await reqNATS(NS.GROUP_REF_LIST, payload, { timeout: 10000 });
@@ -540,11 +540,11 @@ export const listGroupRef = async (user, quiz) => {
     }
 }
 
-// console.log(await listGroupRef("qmiao", "AZ-800"))
+// console.log(await list_group_ref("qmiao", "AZ-800"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const listSkill = async (user, quiz) => {
+export const list_skill = async (user, quiz) => {
     const payload = { user, quiz }
     try {
         const result = await reqNATS(NS.SKILL_LIST, payload, { timeout: 10000 });
@@ -562,16 +562,20 @@ export const listSkill = async (user, quiz) => {
     }
 }
 
-// console.log(await listSkill("qmiao", "AZ-900"))
+// console.log(await list_skill("qmiao", "AZ-900"))
 
 ///////////////////////////////////////////////////////////////////////////////////
 
-export const fetchQuestionPrompt = async (user, quiz, qid) => {
+export const fetch_question_prompt = async (user, quiz, qid) => {
     return "TODO:"
 }
 
-export const saveQuestionPrompt = async (user, quiz, qid) => {
+///////////////////////////////////////////////////////////////////////////////////
+
+export const save_question_prompt = async (user, quiz, qid) => {
     return "TODO:"
 }
+
+///////////////////////////////////////////////////////////////////////////////////
 
 // await closeNats();

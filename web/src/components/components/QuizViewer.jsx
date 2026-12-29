@@ -3,7 +3,7 @@ import { useMemo, useState, useCallback, useEffect, useRef } from "react";
 import { styles as tw } from "./styles.js";
 import { cn, joinUrl } from "../../../../utils/utils.js";
 import "../../../../utils/util_str.js";
-import { useNatsFetch } from "../../useNatsFetch.js";
+import { useNet } from "../../useNet.js";
 import { AnswerRecordError, QuestionRateError, QuestionRateFetchError } from "../../../../net/defErr.js";
 import { AiHelpIcon, NoteIcon, BookmarkIcon, RatingIcon } from "../../icons.js";
 import { getPrompt } from "../../../../prompts/prompt_util.js";
@@ -28,12 +28,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
     // userAnswers: { [questionId]: 由各题型自己定义形状的作答状态 }
     const [userAnswers, setUserAnswers] = useState({});
     const [submitted, setSubmitted] = useState(false);
-    const { record_answer,
-        rate_question,
-        fetch_rate_question,
-        fetch_question_note,
-        save_question_note
-    } = useNatsFetch();
+    const { api } = useNet();
     const hasOutAlerted = useRef(false);
     const formAIRef = useRef(null);
     const inputPromptRef = useRef(null);
@@ -141,13 +136,13 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
 
         try {
             // 等待后台保存完成
-            const result = await record_answer(user, quiz, correct, incorrect, blank);
+            const result = await api.record_answer(user, quiz, correct, incorrect, blank);
             console.log(result);
         } catch (err) {
             const message = err instanceof AnswerRecordError ? err.message : `未知错误: ${err?.message ?? err}`;
             console.error(message);
         }
-    }, [questions, userAnswers, user, quiz, record_answer]);
+    }, [questions, userAnswers, user, quiz, api.record_answer]);
 
     useEffect(() => {
         if (triggerSubmit) {
@@ -199,7 +194,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
     };
 
     const handleNote = async (qid, type, event) => {
-        const note = await fetch_question_note(user, quiz, qid);
+        const note = await api.fetch_question_note(user, quiz, qid);
         setQuestionNote(note);
 
         const dir_image = path.join(user, quiz, "QN", qid, "image");
@@ -211,7 +206,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
         })
         if (result !== null) {
             setQuestionNote(result.html);
-            await save_question_note(user, quiz, qid, result.html);
+            await api.save_question_note(user, quiz, qid, result.html);
         }
     };
 
@@ -245,7 +240,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
     const handleRating = async (qid, type, evalMode, index, event) => {
         let defaultRating = 0;
         try {
-            const result = await fetch_rate_question(user, quiz, qid);
+            const result = await api.fetch_rate_on_question(user, quiz, qid);
             // console.log(result)
             defaultRating = result?.rating ?? 0;
         } catch (err) {
@@ -257,7 +252,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
         const rating = (await showRatingModal({ title: `题目(${index + 1})权重`, defaultValue: defaultRating })) ?? -1;
         if (rating === -1) return
         try {
-            const result = await rate_question(user, quiz, qid, rating, evalMode);
+            const result = await api.rate_question(user, quiz, qid, rating, evalMode);
             // console.log(result);
             setRatings((prev) => ({ ...prev, [qid]: rating }))
         } catch (err) {
@@ -285,7 +280,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
     useEffect(() => {
         const init = async () => {
             try {
-                const result = await fetch_rate_question(user, quiz);
+                const result = await api.fetch_rate_on_question(user, quiz);
                 // console.log(result)
                 setRatings(result);
             } catch (err) {

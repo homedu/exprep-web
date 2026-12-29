@@ -4,7 +4,7 @@ import { styles as tw } from "./styles.js";
 import { arraysEqualUnordered, cn } from "../../../utils/utils.js";
 import { showSimpleInputModal } from "../utils/ShowSimpleInputModal.jsx";
 import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
-import { useNatsFetch } from "../useNatsFetch.js";
+import { useNet } from "../useNet.js";
 import { X } from "lucide-react";
 
 /**
@@ -46,13 +46,13 @@ export function QuizEditor_Skills({
     sig_submit = 0
 }) {
 
-    const { loading, connError, list_skill } = useNatsFetch();
+    const { loading, connError, api } = useNet();
 
     ////////////////////////////////////////////////////////////////////////
 
     const { data: LIST_SKILL = [], refetch: refetch_ls } = useQuery({
         queryKey: ['LIST_SKILL', user, quiz],
-        queryFn: () => list_skill(user, quiz),
+        queryFn: () => api.list_skill(user, quiz),
         staleTime: 0,
         gcTime: 0,
     });

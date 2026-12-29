@@ -6,19 +6,14 @@ import QuizViewer from "./components/QuizViewer.jsx";
 import { RadioGroup } from "../utils/RadioGroup.jsx";
 import QuizTimerButton, { formatTime } from "./components/QuizTimerButton.jsx";
 import { styles as tw } from "./styles.js";
-import { useNatsFetch } from "../useNatsFetch.js";
+import { useNet } from "../useNet.js";
 import { QuizFetchError } from "../../../net/defErr.js";
 import { cn } from "../../../utils/utils.js";
 import "../../../utils/util_str.js";
 
 export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmitQuiz, onNoQuestions }) {
     const { alertState, showAlert, hideAlert } = useAlert(3000);
-    const { loading,
-        fetch_quiz,
-        count_qa,
-        fetch_group_ref,
-        list_group
-    } = useNatsFetch();
+    const { loading, api } = useNet();
 
     const [status, setStatus] = useState("idle");
     const [elapsed, setElapsed] = useState(0);
@@ -77,12 +72,12 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
             return;
         }
         try {
-            const groups = await list_group(user, selectedQuiz);
-            const groups_ref = await fetch_group_ref(user, selectedQuiz, groups[0], ...groups.slice(1));
+            const groups = await api.list_group(user, selectedQuiz);
+            const groups_ref = await api.fetch_group_ref(user, selectedQuiz, groups[0], ...groups.slice(1));
             const m = arrToMap(groups_ref, groups[0]);
             setMapGroupRef(m);
 
-            const text = await fetch_quiz(user, selectedQuiz, 1000);
+            const text = await api.fetch_quiz(user, selectedQuiz, 1000);
             setFileContent(text);
             setQuizKey((prev) => prev + 1); // 重新读取文件时也刷新组件
 
@@ -90,7 +85,7 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
             setAnswering(!!text)
 
         } catch (err) {
-            // useNatsFetch 内部已经把 NATS / 文件拉取的各种异常
+            // useNet 内部已经把 NATS / 文件拉取的各种异常
             // 翻译成了可读的中文提示（并区分了 stage: request / fetch），直接展示即可
             const message = err instanceof QuizFetchError ? err.message : `未知错误: ${err?.message ?? err}`;
             showAlert(message);
@@ -122,7 +117,7 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
     }
 
     const updateQACount = async () => {
-        const qaCount = selectedQuiz ? await count_qa(user, selectedQuiz) : {
+        const qaCount = selectedQuiz ? await api.count_qa(user, selectedQuiz) : {
             question_count: 0,
             question_sub_count: 0,
             question_obj_count: 0,

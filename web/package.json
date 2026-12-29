@@ -1,7 +1,7 @@
 {
     "name": "web_quiz",
     "dependencies": {
-        "@tanstack/react-query": "^5.108.9",
+        "@tanstack/react-query": "^5.109.0",
         "@wangeditor-next/editor": "^6.7.4",
         "@wangeditor-next/editor-for-react": "^6.7.4",
         "lucide-react": "1.96.0",

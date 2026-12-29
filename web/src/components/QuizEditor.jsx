@@ -3,7 +3,7 @@ import { cn } from "../../../utils/utils.js"
 import "../../../utils/util_str.js";
 import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
 import { styles as tw } from "./styles.js";
-import { useNatsFetch } from "../useNatsFetch.js";
+import { useNet } from "../useNet.js";
 import { useAlert } from "../utils/alert/useAlert.js";
 import { AlertBanner } from "../utils/alert/AlertBanner.jsx";
 import { QuizEditorTitle } from "./QuizTitle.jsx";
@@ -12,7 +12,7 @@ import { QuizEditor_Group } from "./QuizEditor_Group.jsx";
 import { QuizEditor_Skills } from "./QuizEditor_Skills.jsx";
 import { QuizEditor_QType } from "./QuizEditor_QType.jsx";
 import { QuizEditor_Question } from "./QuizEditor_Question.jsx";
-
+import { createEmptyOptions, QuizEditor_Options } from "./QuizEditor_Options.jsx";
 
 /**
  * QuestionUploadForm
@@ -20,21 +20,13 @@ import { QuizEditor_Question } from "./QuizEditor_Question.jsx";
  * 选择题录入表单：
  *  - 1 个题干输入框
  *  - 6 个选项输入框，每个选项后有一个"正确答案"复选框
- *  - 提交按钮：整理数据后调用 submitQuestionToServer()
+ *  - 提交按钮：整理数据后调用 submit
  *  - 清空按钮：重置所有输入
  */
 
-const MIN_OPTION_COUNT = 6;
-const MAX_OPTION_COUNT = 20;
-
-// 生成初始选项数组：[{ text: "", isCorrect: false }, ...]
-const createEmptyOptions = (oc = MIN_OPTION_COUNT) => Array.from({ length: oc }, () => ({ text: "", isCorrect: false }));
-
-const INITIAL_SET_OPT_COUNT_BY = { MANUAL: false, FETCH: false };
-
 export default function QuizEditor({ user, selectedQuiz }) {
     const { alertState, showAlert, hideAlert } = useAlert(6000);
-    const { count_qa, fetch_question, fetch_prevnext_qid, make_quiz } = useNatsFetch();
+    const { api } = useNet();
 
     const isQuizReady = !!selectedQuiz && selectedQuiz?.trim() !== "";
 
@@ -49,29 +41,17 @@ export default function QuizEditor({ user, selectedQuiz }) {
     const [question, setQuestion] = useState("");
     const [questionFieldType, setQuestionFieldType] = useState("TXT"); // "TXT" or "BIN"
     const [evalMode, setEvalMode] = useState("OBJ"); // "SUB", "OBJ"
-    const [optCount, setOptCount] = useState(MIN_OPTION_COUNT);
-    const [OptCountBy, setOptCountBy] = useState(INITIAL_SET_OPT_COUNT_BY);
     const [options, setOptions] = useState(createEmptyOptions());
     const [fillCount, setFillCount] = useState(0);
     const [skills, setSkills] = useState([]);
     const [submitting, setSubmitting] = useState(false);
-    const [submittingTm, setSubmittingTm] = useState(0);     // 提交后方便告知子组件
-    const [keepSkills, setKeepSkills] = useState(false);     // 提交后保留选择的技能
-    const [keepGroup, setKeepGroup] = useState(false);       // 提交后保留题目组类
-    const [keepQType, setKeepQType] = useState(false);       // 提交后保留题目类型
-    const [keepQuestion, setKeepQuestion] = useState(false); // 提交后保留题目内容
-    const [keepOptions, setKeepOptions] = useState(false);   // 提交后保留选项内容
-
-    const SetOptCountBy = (by) => {
-        if (by in INITIAL_SET_OPT_COUNT_BY) {
-            setOptCountBy({
-                ...INITIAL_SET_OPT_COUNT_BY,
-                [by]: true,
-            })
-        } else {
-            console.warn(`SetOptCountBy: invalid value '${by}'`);
-        }
-    }
+    const [submittingTm, setSubmittingTm] = useState(0);           // 提交后通知子组件信号时间
+    const [optCountFromFetch, setOptCountFromFetch] = useState(0); // 取题后通知子组件选项个数
+    const [keepSkills, setKeepSkills] = useState(false);           // 提交后保留选择的技能
+    const [keepGroup, setKeepGroup] = useState(false);             // 提交后保留题目组类
+    const [keepQType, setKeepQType] = useState(false);             // 提交后保留题目类型
+    const [keepQuestion, setKeepQuestion] = useState(false);       // 提交后保留题目内容
+    const [keepOptions, setKeepOptions] = useState(false);         // 提交后保留选项内容
 
     const handleOptionTextChange = (index, text, toTrim = false) => {
         const isEmpty = !text.trim();
@@ -150,11 +130,11 @@ export default function QuizEditor({ user, selectedQuiz }) {
 
         setSubmitting(true);
         try {
-            const id = await make_quiz(user, selectedQuiz, qid, type, group, question, opts, answers, skills, questionFieldType, evalMode);
+            const id = await api.make_quiz(user, selectedQuiz, qid, type, group, question, opts, answers, skills, questionFieldType, evalMode);
             resetForm();
             updateQACount();
             setSubmittingTm(Date.now()); // tell <Other-Element/>
-            await question_fetch(user, selectedQuiz, id,
+            await fetchQuestion(user, selectedQuiz, id,
                 { question: !keepQuestion, option: !keepOptions, skills: !keepSkills, group: !keepGroup, qtype: !keepQType } // 提交后刷新，某些字段需要清空，方便继续录入下一题
             );
             showAlert(`提交成功! 题目ID: ${id}`, "success");
@@ -165,9 +145,9 @@ export default function QuizEditor({ user, selectedQuiz }) {
         }
     };
 
-    const question_fetch = async (user, quiz, qid, clearMap) => {
+    const fetchQuestion = async (user, quiz, qid, clearMap) => {
         try {
-            const result = await fetch_question(user, quiz, qid.trim());
+            const result = await api.fetch_question(user, quiz, qid.trim());
             if (result.status === "success") {
 
                 const fields = result.question_line.split("\t");
@@ -199,10 +179,9 @@ export default function QuizEditor({ user, selectedQuiz }) {
                 setQuestion(clearMap?.question ? "" : qText);
                 setQuestionFieldType(qFieldType || "TXT");
                 setEvalMode(eval_mode || "OBJ");
-                SetOptCountBy("FETCH");
-                const oc = qOptions.length < MIN_OPTION_COUNT ? MIN_OPTION_COUNT : qOptions.length;
-                setOptCount(oc);
-                setOptions(createEmptyOptions(oc).map((opt, index) => ({
+
+                setOptCountFromFetch(qOptions.length); // signal to <Editor_Options>
+                setOptions(createEmptyOptions(qOptions.length).map((opt, index) => ({
                     text: clearMap?.option ? "" : (qOptions[index] || ""),
                     isCorrect: clearMap?.option ? false : (qOptions[index] ? qAnswers.includes(qOptions[index]) : false),
                 })));
@@ -218,7 +197,7 @@ export default function QuizEditor({ user, selectedQuiz }) {
     }
 
     const updateQACount = async () => {
-        const qaCount = selectedQuiz ? await count_qa(user, selectedQuiz) : {
+        const qaCount = selectedQuiz ? await api.count_qa(user, selectedQuiz) : {
             question_count: 0,
             question_sub_count: 0,
             question_obj_count: 0,
@@ -292,14 +271,14 @@ export default function QuizEditor({ user, selectedQuiz }) {
     useEffect(() => {
         const func = async () => {
             if (qid === "##") { setQid(`#${questionCount}`) }
-            const r = await fetch_prevnext_qid(user, selectedQuiz, qid);
+            const r = await api.fetch_prevnext_qid(user, selectedQuiz, qid);
             if (r.success === true && r.status === "found") {
                 if (!qid.isValidGuid()) {
                     setQid(r.target.id)
                     return
                 }
                 setQnum(r.target.line)
-                await question_fetch(user, selectedQuiz, qid)
+                await fetchQuestion(user, selectedQuiz, qid)
             }
         }
         if (qid.match(/^#\d+$/)) {
@@ -308,18 +287,6 @@ export default function QuizEditor({ user, selectedQuiz }) {
         }
         if (qid.isValidGuid() || qid.isValidGuid(5) || qid === "##") func()
     }, [qid])
-
-    useEffect(() => {
-        if (OptCountBy.MANUAL) {
-            const newOptions = createEmptyOptions(optCount);
-            newOptions.map((opt, index) => {
-                if (index < options.length) {
-                    newOptions[index] = options[index];
-                }
-            });
-            setOptions(newOptions);
-        }
-    }, [optCount, OptCountBy])
 
     return (
         <div className={tw.container}>
@@ -393,30 +360,11 @@ export default function QuizEditor({ user, selectedQuiz }) {
                     sig_submit={submittingTm}
                 />
 
-                <div className="flex items-center gap-2 mt-5">
-                    <div className="ml-auto">
-                        <label className={cn(tw.label, "font-bold me-1")}>答案数量</label>
-                        <input
-                            type="number"
-                            min={MIN_OPTION_COUNT}
-                            max={MAX_OPTION_COUNT}
-                            value={optCount}
-                            onChange={(e) => {
-                                SetOptCountBy("MANUAL");
-                                const value = e.target.value;
-                                if (value === "") {
-                                    setOptCount(MIN_OPTION_COUNT); // 允许输入框暂时清空，而不是被 Number('') 强行变成 0
-                                    return;
-                                }
-                                const n = Number(value);
-                                if (!Number.isNaN(n) && n >= MIN_OPTION_COUNT && n <= MAX_OPTION_COUNT) {
-                                    setOptCount(n);
-                                }
-                            }}
-                            className={cn(tw.input, "w-12 text-center")}
-                        />
-                    </div>
-                </div>
+                <QuizEditor_Options
+                    options={options}
+                    setOptions={setOptions}
+                    sig_OptCountFromFetch={optCountFromFetch}
+                />
 
                 <div className="flex items-center mt-2 mb-2">
                     <label className={cn(tw.label, "block font-bold")}>

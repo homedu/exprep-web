@@ -5,7 +5,7 @@ import { useAlert } from "./utils/alert/useAlert.js";
 import { AlertBanner } from "./utils/alert/AlertBanner.jsx";
 import { InfoQuizIcon, TransferQuizIcon, DelQuizIcon, NewQuizIcon, LogoutIcon } from "./icons.js";
 import { showSimpleInputModal } from "./utils/ShowSimpleInputModal.jsx";
-import { useNatsFetch } from "./useNatsFetch.js";
+import { useNet } from "./useNet.js";
 import { showConfirmModal } from "./utils/ShowConfirmModal.jsx";
 import { showFloatingWindow } from "./utils/ShowFloatingWindow.jsx";
 import { ContextMenu } from "./utils/ContextMenu.jsx";
@@ -71,7 +71,7 @@ export default function App() {
     const location = useLocation();
     const navigate = useNavigate();
     const { alertState, showAlert, hideAlert } = useAlert(3000);
-    const { connError, list_quiz, new_quiz, delete_quiz, count_qa } = useNatsFetch();
+    const { connError, api } = useNet();
     const [sidebarOpen, setSidebarOpen] = useState(undefined);
     const [sidebarDisable, setSidebarDisable] = useState(false);
     const [user, setUser] = useState(location.state?.username ?? "");
@@ -108,8 +108,8 @@ export default function App() {
             return;
         }
         (async () => {
-            setQuizList(await list_quiz(user));
-            setQuizzesCount(await count_qa(user, "*ALL*"));
+            setQuizList(await api.list_quiz(user));
+            setQuizzesCount(await api.count_qa(user, "*ALL*"));
         })()
     }, [user]);
 
@@ -131,7 +131,7 @@ export default function App() {
                 icon: InfoQuizIcon(),
                 onClick: async () => {
                     if (quiz == null || quiz?.length === 0) return
-                    const qaCount = await count_qa(user, quiz);
+                    const qaCount = await api.count_qa(user, quiz);
                     showFloatingWindow(
                         (
                             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'center' }}>
@@ -174,14 +174,14 @@ export default function App() {
                 onClick: async () => {
                     if (quiz == null || quiz?.length === 0) return
                     if (await showConfirmModal({ title: "Deleting Quiz?", text: `${quiz}` })) {
-                        const c = await count_qa(user, quiz, "question_count")
+                        const c = await api.count_qa(user, quiz, "question_count")
                         if (c > 0) {
                             showAlert('非空题库不可删除', 'warning')
                             return
                         }
-                        await delete_quiz(user, quiz);
+                        await api.delete_quiz(user, quiz);
                         setQuiz(null);
-                        setQuizList(await list_quiz(user));
+                        setQuizList(await api.list_quiz(user));
                     }
                 }
             },
@@ -256,9 +256,9 @@ export default function App() {
                             if (!qz) return
                             // console.log(qz)
                             qz = qz.replace(/[\s-]+/g, '-');
-                            await new_quiz(user, qz)
+                            await api.new_quiz(user, qz)
                             setQuiz(qz);
-                            setQuizList(await list_quiz(user))
+                            setQuizList(await api.list_quiz(user))
                         }
                     },
                 ];
