@@ -15,7 +15,7 @@ export function QuizEditor_Question({
     return (
         <div className="relative mt-4">
             {/* 用一个 absolute flex 容器包裹两个 label，自动横向排列 */}
-            <div className="absolute right-0 -top-1 z-10 flex items-center gap-4">
+            <div className="absolute right-0 -top-1 z-10 flex items-center gap-5">
                 <label
                     className={cn(
                         tw.label,
