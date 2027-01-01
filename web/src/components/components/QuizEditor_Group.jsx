@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
 import path from "path";
-import { styles as tw } from "./styles.js";
-import { cn, joinUrl } from "../../../utils/utils.js";
-import { showSimpleInputModal } from "../utils/ShowSimpleInputModal.jsx";
-import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
-import { showWangEditorModal, makeUploadConfig } from "../utils/ShowWangEditorModal.jsx";
-import { IP_SVR_UPLOAD } from "../../../config/ip.js";
-import { useNet } from "../useNet.js";
+import { styles as tw } from "../styles.js";
+import { cn, joinUrl } from "../../../../utils/utils.js";
+import { showSimpleInputModal } from "../../utils/ShowSimpleInputModal.jsx";
+import { showConfirmModal } from "../../utils/ShowConfirmModal.jsx";
+import { showWangEditorModal, makeUploadConfig } from "../../utils/ShowWangEditorModal.jsx";
+import { IP_SVR_UPLOAD } from "../../../../config/ip.js";
+import { useNet } from "../../useNet.js";
 
 export function QuizEditor_Group({
     user = "",

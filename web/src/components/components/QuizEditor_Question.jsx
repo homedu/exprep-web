@@ -1,7 +1,7 @@
-import { cn } from "../../../utils/utils.js";
-import "../../../utils/util_str.js";
-import { styles as tw } from "./styles.js";
-import RichTextEditor from "../utils/RichTextEditor.jsx";
+import { cn } from "../../../../utils/utils.js";
+import "../../../../utils/util_str.js";
+import { styles as tw } from "../styles.js";
+import RichTextEditor from "../../utils/RichTextEditor.jsx";
 
 export function QuizEditor_Question({
     keepQuestion = false,

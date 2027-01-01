@@ -1,6 +1,6 @@
-import { cn } from "../../../utils/utils.js"
-import { styles as tw } from "./styles.js";
-import "../../../utils/util_str.js";
+import { cn } from "../../../../utils/utils.js"
+import { styles as tw } from "../styles.js";
+import "../../../../utils/util_str.js";
 
 export function QuizEditor_QType({
     selectedQuestionType = "",

@@ -1,9 +1,9 @@
-import { cn } from "../../../utils/utils.js"
-import { styles as tw } from "./styles.js";
-import "../../../utils/util_str.js";
-import { ArrowIcon } from "../icons.js";
-import { useNet } from "../useNet.js";
-import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
+import { cn } from "../../../../utils/utils.js"
+import { styles as tw } from "../styles.js";
+import "../../../../utils/util_str.js";
+import { ArrowIcon } from "../../icons.js";
+import { useNet } from "../../useNet.js";
+import { showConfirmModal } from "../../utils/ShowConfirmModal.jsx";
 
 export function QuizEditor_Search({
     user = "",

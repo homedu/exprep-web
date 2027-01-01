@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { cn } from "../../../utils/utils.js"
-import "../../../utils/util_str.js";
-import { styles as tw } from "./styles.js";
+import { cn } from "../../../../utils/utils.js"
+import "../../../../utils/util_str.js";
+import { styles as tw } from "../styles.js";
 
 const MIN_OPTION_COUNT = 4;
 const MAX_OPTION_COUNT = 20;

@@ -7,12 +7,12 @@ import { useNet } from "../useNet.js";
 import { useAlert } from "../utils/alert/useAlert.js";
 import { AlertBanner } from "../utils/alert/AlertBanner.jsx";
 import { QuizEditorTitle } from "./QuizTitle.jsx";
-import { QuizEditor_Search } from "./QuizEditor_Search.jsx";
-import { QuizEditor_Group } from "./QuizEditor_Group.jsx";
-import { QuizEditor_Skills } from "./QuizEditor_Skills.jsx";
-import { QuizEditor_QType } from "./QuizEditor_QType.jsx";
-import { QuizEditor_Question } from "./QuizEditor_Question.jsx";
-import { createEmptyOptions, QuizEditor_Options } from "./QuizEditor_Options.jsx";
+import { QuizEditor_Search } from "./components/QuizEditor_Search.jsx";
+import { QuizEditor_Group } from "./components/QuizEditor_Group.jsx";
+import { QuizEditor_Skills } from "./components/QuizEditor_Skills.jsx";
+import { QuizEditor_QType } from "./components/QuizEditor_QType.jsx";
+import { QuizEditor_Question } from "./components/QuizEditor_Question.jsx";
+import { createEmptyOptions, QuizEditor_Options } from "./components/QuizEditor_Options.jsx";
 
 /**
  * QuestionUploadForm

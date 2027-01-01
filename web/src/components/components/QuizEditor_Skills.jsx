@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { styles as tw } from "./styles.js";
-import { arraysEqualUnordered, cn } from "../../../utils/utils.js";
-import { showSimpleInputModal } from "../utils/ShowSimpleInputModal.jsx";
-import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
-import { useNet } from "../useNet.js";
+import { styles as tw } from "../styles.js";
+import { arraysEqualUnordered, cn } from "../../../../utils/utils.js";
+import { showSimpleInputModal } from "../../utils/ShowSimpleInputModal.jsx";
+import { showConfirmModal } from "../../utils/ShowConfirmModal.jsx";
+import { useNet } from "../../useNet.js";
 import { X } from "lucide-react";
 
 /**
