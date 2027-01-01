@@ -60,7 +60,7 @@ export function QuizEditor_Skills({
     const [listSkillOpt, setListSkillOpt] = useState([]); // page options ( may add or remove )
 
     useEffect(() => {
-        LIST_SKILL.length > 0 && setListSkillOpt(LIST_SKILL)
+        LIST_SKILL?.length > 0 && setListSkillOpt(LIST_SKILL)
     }, [LIST_SKILL])
 
     useEffect(() => {
@@ -103,8 +103,8 @@ export function QuizEditor_Skills({
                     className={cn(tw.input, "w-80 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed")}
                 >
                     <option value=''>选择技能类别</option>
-                    {listSkillOpt?.filter(s => LIST_SKILL.includes(s)).sort().map(s => (<option key={s} value={s} className="bg-green-100">{s}</option>))}
-                    {listSkillOpt?.filter(s => !LIST_SKILL.includes(s)).sort().map(s => (<option key={s} value={s} className="bg-blue-100">{s}</option>))}
+                    {listSkillOpt?.filter(s => LIST_SKILL?.includes(s)).sort().map(s => (<option key={s} value={s} className="bg-green-100">{s}</option>))}
+                    {listSkillOpt?.filter(s => !LIST_SKILL?.includes(s)).sort().map(s => (<option key={s} value={s} className="bg-blue-100">{s}</option>))}
                 </select>
 
                 <button
@@ -144,7 +144,7 @@ export function QuizEditor_Skills({
                             }
                         }
                     }
-                    disabled={!quiz?.trim() || !selSkill.trim() || selectedSkills.includes(selSkill) || LIST_SKILL.includes(selSkill)}
+                    disabled={!quiz?.trim() || !selSkill.trim() || selectedSkills.includes(selSkill) || LIST_SKILL?.includes(selSkill)}
                     className={cn(tw.button, tw.primaryButton, " ml-auto bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed")}
                 >
                     删除

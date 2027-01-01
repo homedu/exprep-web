@@ -42,8 +42,8 @@ export function QuizEditor_Group({
     const [listGroupRef, setListGroupRef] = useState(LIST_GROUP_REF);
 
     useEffect(() => {
-        LIST_GROUP.length > 0 && setListGroup(LIST_GROUP)
-        LIST_GROUP_REF.length > 0 && setListGroupRef(LIST_GROUP_REF)
+        LIST_GROUP?.length > 0 && setListGroup(LIST_GROUP)
+        LIST_GROUP_REF?.length > 0 && setListGroupRef(LIST_GROUP_REF)
     }, [LIST_GROUP, LIST_GROUP_REF])
 
     useEffect(() => {
@@ -66,8 +66,8 @@ export function QuizEditor_Group({
             >
                 <option value=''>选择题目类组</option>
                 {LIST_GROUP?.filter(g => g.trim()).sort().map(g => (<option key={g} value={g} className="bg-green-100">{g}</option>))}
-                {LIST_GROUP_REF?.filter(g => !LIST_GROUP.includes(g)).sort().map(g => (<option key={g} value={g} className="bg-blue-100">{g}</option>))}
-                {listGroup?.filter(g => !LIST_GROUP.includes(g) && !LIST_GROUP_REF.includes(g)).sort().map(g => (<option key={g} value={g}>{g}</option>))}
+                {LIST_GROUP_REF?.filter(g => !LIST_GROUP?.includes(g)).sort().map(g => (<option key={g} value={g} className="bg-blue-100">{g}</option>))}
+                {listGroup?.filter(g => !LIST_GROUP?.includes(g) && !LIST_GROUP_REF?.includes(g)).sort().map(g => (<option key={g} value={g}>{g}</option>))}
             </select>
 
             <button

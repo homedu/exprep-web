@@ -10,7 +10,7 @@ import { showConfirmModal } from "./utils/ShowConfirmModal.jsx";
 import { showFloatingWindow } from "./utils/ShowFloatingWindow.jsx";
 import { ContextMenu } from "./utils/ContextMenu.jsx";
 import SidebarLite from "./components/SidebarLite";
-import AccordionSidebar from "./components/AccordionSidebar";
+import SidebarAccordion from "./components/SidebarAccordion";
 import QuizPage from './components/QuizPage';
 import QuizEditor from "./components/QuizEditor";
 
@@ -45,27 +45,16 @@ import QuizEditor from "./components/QuizEditor";
 //     }, // 顶层叶节点也可以
 // ];
 
-// 通用的"下一级选择列表"。项目里换成需要的组件
-function ItemList({ items, selected, onPick }) {
-    return (
-        <ul className="m-0 list-none p-0">
-            {items.map((it) => (
-                <li key={it} className="m-0 p-0">
-                    <button
-                        type="button"
-                        onClick={() => onPick(it)}
-                        className={`m-0 box-border block h-6 w-full cursor-pointer appearance-none truncate border-0 pl-8 pr-2 text-left text-[13px] leading-6 focus:outline-none focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-[#007fd4] ${selected === it
-                            ? "bg-[#094771] text-white"
-                            : "bg-transparent text-[#cccccc] hover:bg-[#2a2d2e]"
-                            }`}
-                    >
-                        {it}
-                    </button>
-                </li>
-            ))}
-        </ul>
-    );
-}
+const data4setting = [
+    {
+        id: "prompt-templates",
+        label: "Prompt Templates",
+    },
+    {
+        id: "account",
+        label: "Account",
+    },
+];
 
 export default function App() {
     const location = useLocation();
@@ -76,6 +65,7 @@ export default function App() {
     const [sidebarDisable, setSidebarDisable] = useState(false);
     const [user, setUser] = useState(location.state?.username ?? "");
     const [mode, setMode] = useState("QUIZ");
+    const [section, setSection] = useState("QUIZ");
 
     // 挂载后立即用 replace: true 覆盖当前历史记录，清空 state
     useEffect(() => {
@@ -329,24 +319,27 @@ export default function App() {
                     data={quizTree}
                     defaultExpandedIds={["components"]}
                     selectedId={quiz?.id}
-                    onSelect={(node) => setQuiz(node)} // 在这里接路由，如 navigate(node.path)
+                    onSelect={(node) => { // 在这里接路由，如 navigate(node.path)
+                        setSection("QUIZ");
+                        setQuiz(node);
+                    }}
                     // 
                     renderCtxQuizLeaf={mode === "EDITOR" ? (props) => <SlotCtxQuizLeaf {...props} /> : null}
                     renderStatusQuizLeaf={mode !== "EDITOR" ? (props) => <StatusQuizLeaf {...props} /> : null}
                 />
             ),
         },
-        {
-            id: "note",
-            title: "Note",
-            content: (
-                <ItemList
-                    items={["项目 A", "项目 B", "项目 C"]}
-                    selected={sel("notes")}
-                    onPick={pick("notes")}
-                />
-            ),
-        },
+        // {
+        //     id: "note",
+        //     title: "Note",
+        //     content: (
+        //         <ItemList
+        //             items={["项目 A", "项目 B", "项目 C"]}
+        //             selected={sel("notes")}
+        //             onPick={pick("notes")}
+        //         />
+        //     ),
+        // },
         // {
         //     id: "market",
         //     title: "Market",
@@ -362,10 +355,13 @@ export default function App() {
             id: "setting",
             title: "Settings",
             content: (
-                <ItemList
-                    items={["Prompt Template", "Account"]}
-                    selected={sel("settings")}
-                    onPick={pick("settings")}
+                <SidebarLite
+                    title="设置"
+                    data={data4setting}
+                    onSelect={(node) => {
+                        setSection("SETTING");
+                        // showAlert(`点击了设置项: ${node.label}`, 'info')
+                    }}
                 />
             ),
         },
@@ -373,13 +369,33 @@ export default function App() {
 
     ////////////////////////////////////////////////////////////////////////////////
 
+    const componentMap = {
+        QUIZ: () => {
+            return mode === "QUIZ" ?
+                (<QuizPage
+                    user={user}
+                    selectedQuiz={quiz?.id}
+                    onQuestionsReady={() => { setSidebarOpen(false); setSidebarDisable(true) }}
+                    onSubmitQuiz={() => { setSidebarOpen(undefined); setSidebarDisable(false) }}
+                    onNoQuestions={() => { setSidebarOpen(undefined); setSidebarDisable(false) }}
+                />) :
+                (< QuizEditor
+                    user={user}
+                    selectedQuiz={quiz?.id}
+                />)
+        },
+        SETTING: () => {
+            return <SettingPage />
+        }
+    }
+
     return (
         <>
             <AlertBanner alert={alertState} onClose={hideAlert} />
 
             {/* 关键布局：父容器 flex + 固定高度，右侧内容 flex-1 + min-w-0 */}
             <div className="flex h-screen w-screen overflow-hidden">
-                <AccordionSidebar
+                <SidebarAccordion
                     title="导航"
                     sections={sections}
                     defaultActiveId="quiz"
@@ -392,20 +408,7 @@ export default function App() {
                     SlotCtxSecNote={mode === "EDITOR" ? <SlotCtxSection sectionId="note" /> : null}
                 />
                 <main className="min-w-0 flex-1 overflow-auto pt-6 pr-6">
-                    {
-                        mode === "QUIZ" ?
-                            (<QuizPage
-                                user={user}
-                                selectedQuiz={quiz?.id}
-                                onQuestionsReady={() => { setSidebarOpen(false); setSidebarDisable(true) }}
-                                onSubmitQuiz={() => { setSidebarOpen(undefined); setSidebarDisable(false) }}
-                                onNoQuestions={() => { setSidebarOpen(undefined); setSidebarDisable(false) }}
-                            />) :
-                            (< QuizEditor
-                                user={user}
-                                selectedQuiz={quiz?.id}
-                            />)
-                    }
+                    {componentMap[section]?.() || <div className="text-center text-gray-500">请选择左侧菜单</div>}
                 </main>
             </div>
         </>
