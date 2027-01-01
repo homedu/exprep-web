@@ -322,7 +322,7 @@ export default function App() {
     const sections = [
         {
             id: "quiz",
-            title: "题库",
+            title: "Quiz",
             content: (
                 <SidebarLite
                     title="题库"
@@ -338,27 +338,35 @@ export default function App() {
         },
         {
             id: "note",
-            title: "笔记 - 不可用",
-            content: (
-                <ItemList items={["项目 A", "项目 B", "项目 C"]} selected={sel("notes")} onPick={pick("notes")} />
-            ),
-        },
-        {
-            id: "file",
-            title: "文件 - 不可用",
+            title: "Note",
             content: (
                 <ItemList
-                    items={Array.from({ length: 10 }, (_, i) => `文件 ${i + 1}.txt`)} // 内容多时面板内部自动滚动
-                    selected={sel("files")}
-                    onPick={pick("files")}
+                    items={["项目 A", "项目 B", "项目 C"]}
+                    selected={sel("notes")}
+                    onPick={pick("notes")}
                 />
             ),
         },
+        // {
+        //     id: "market",
+        //     title: "Market",
+        //     content: (
+        //         <ItemList
+        //             items={Array.from({ length: 3 }, (_, i) => `文件 ${i + 1}.txt`)} // 内容多时面板内部自动滚动
+        //             selected={sel("files")}
+        //             onPick={pick("files")}
+        //         />
+        //     ),
+        // },
         {
             id: "setting",
-            title: "设置 - 不可用",
+            title: "Settings",
             content: (
-                <ItemList items={["外观", "快捷键", "账号"]} selected={sel("settings")} onPick={pick("settings")} />
+                <ItemList
+                    items={["Prompt Template", "Account"]}
+                    selected={sel("settings")}
+                    onPick={pick("settings")}
+                />
             ),
         },
     ];

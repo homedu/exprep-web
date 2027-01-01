@@ -18,7 +18,7 @@ export default function LoginPage() {
             showAlert(`无效登录信息 - ${trimmed}`, "warning");
             return;
         }
-        navigate('/qdp', { state: { username: trimmed } });
+        navigate('/exam-preparation', { state: { username: trimmed } });
     };
 
     return (

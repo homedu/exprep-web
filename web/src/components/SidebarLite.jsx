@@ -52,12 +52,11 @@ export default function SidebarLite({
 
     return (
         // w-full / h-full：完全占满父容器；min-w-0 让它在父容器被压窄时能正常收缩
-        <aside
-            aria-label={title}
-            className="flex h-full w-full min-w-0 flex-col overflow-hidden py-1.5 bg-[#252526] text-[#cccccc] "
-        >
-            <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
-                <ul role="tree" className="space-y-px">
+        <aside aria-label={title} className="flex h-full min-w-0 flex-col overflow-hidden ml-4 py-1.5 bg-[#252526] text-[#cccccc]">
+            {/* 只保留 overflow-y-auto 和 overflow-x-hidden，允许垂直滚动，彻底禁止水平滚动条 */}
+            <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 pb-4">
+                {/* 加上 w-full min-w-0 确保树节点列表严格受限于父容器宽度 */}
+                <ul role="tree" className="w-full min-w-0 space-y-px">
                     {data.map((node) => (
                         <TreeNode
                             key={node.id}

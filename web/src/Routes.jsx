@@ -6,7 +6,7 @@ export default function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<LoginPage />} />
-            <Route path="/qdp" element={<App />} />
+            <Route path="/exam-preparation" element={<App />} />
             <Route path="*" element={<LoginPage />} />
         </Routes>
     );
