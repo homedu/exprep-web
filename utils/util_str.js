@@ -19,9 +19,13 @@ if (!String.prototype.caseVariants) {
 }
 
 if (!String.prototype.part) {
-    String.prototype.part = function (index, separator = "/") {
+    String.prototype.part = function (index, ...separators) {
         const str = this.toString();
-        const parts = str.split(separator);
+        const seps = separators.length > 0 ? separators : ["/"];
+        // 对每个分隔符进行正则特殊字符转义（例如 "." 需转义为 "\."），然后用 "|" 拼接
+        const pattern = seps.map(sep => String(sep).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+        const regex = new RegExp(pattern);
+        const parts = str.split(regex);
         return parts.at(index) ?? '';
     };
 }

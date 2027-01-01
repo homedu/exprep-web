@@ -60,7 +60,7 @@ export function QuizEditor_Skills({
     const [listSkillOpt, setListSkillOpt] = useState([]); // page options ( may add or remove )
 
     useEffect(() => {
-        setListSkillOpt(LIST_SKILL)
+        LIST_SKILL.length > 0 && setListSkillOpt(LIST_SKILL)
     }, [LIST_SKILL])
 
     useEffect(() => {

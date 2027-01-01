@@ -12,7 +12,7 @@ import { showFloatingWindow } from "../../utils/ShowFloatingWindow.jsx";
 import { showRatingModal } from "../../utils/ShowRatingModal";
 import { showInputModal } from "../../utils/ShowInputModal.jsx";
 import { showWangEditorModal, makeUploadConfig } from "../../utils/ShowWangEditorModal";
-import { IP_SERVER_UPLOAD } from "../../../../config/ip.js";
+import { IP_SVR_UPLOAD } from "../../../../config/ip.js";
 
 // 判定一道题的作答状态: "blank" | "correct" | "incorrect" | "AI-judge"
 // 题型未注册时按未作答处理
@@ -202,7 +202,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
         const result = await showWangEditorModal({
             title: qid.part(1),
             defaultValue: note,
-            editorConfig: makeUploadConfig(joinUrl(IP_SERVER_UPLOAD), { dir_image, dir_video }),
+            editorConfig: makeUploadConfig(joinUrl(IP_SVR_UPLOAD), { dir_image, dir_video }),
         })
         if (result !== null) {
             setQuestionNote(result.html);

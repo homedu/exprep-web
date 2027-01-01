@@ -42,8 +42,8 @@ export function QuizEditor_Group({
     const [listGroupRef, setListGroupRef] = useState(LIST_GROUP_REF);
 
     useEffect(() => {
-        setListGroup(LIST_GROUP)
-        setListGroupRef(LIST_GROUP_REF)
+        LIST_GROUP.length > 0 && setListGroup(LIST_GROUP)
+        LIST_GROUP_REF.length > 0 && setListGroupRef(LIST_GROUP_REF)
     }, [LIST_GROUP, LIST_GROUP_REF])
 
     useEffect(() => {
