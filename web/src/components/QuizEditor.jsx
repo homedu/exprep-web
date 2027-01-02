@@ -264,96 +264,98 @@ export default function QuizEditor({ user, selectedQuiz }) {
 
             <AlertBanner alert={alertState} onClose={hideAlert} className={cn(alertState.visible ? "mb-4" : "")} />
 
-            <QuizEditorTitle
-                quiz={selectedQuiz}
-                questionIdx={qnum}
-                questionCount={questionCount}
-                objQuestionCount={objQuestionCount}
-                subQuestionCount={subQuestionCount}
-                groupCount={0} // {listGroup?.length}
-                groupRefCount={0} // {listGroupRef?.length}
-            />
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
 
-            {isQuizReady && (<div>
-
-                <QuizEditor_Search
-                    user={user}
+                <QuizEditorTitle
                     quiz={selectedQuiz}
-                    qid={qid}
-                    setQid={setQid}
-                    setQnum={setQnum}
-                    onQuestionDelOk={async (msg) => {
-                        resetForm();
-                        showAlert(msg, "success");
-                        updateQACount();
-                    }}
-                    onQuestionDelFail={(msg) => { resetForm(); showAlert(msg); }}
-                    sig_submit={submittingTm}
+                    questionIdx={qnum}
+                    questionCount={questionCount}
+                    objQuestionCount={objQuestionCount}
+                    subQuestionCount={subQuestionCount}
+                    groupCount={0} // {listGroup?.length}
+                    groupRefCount={0} // {listGroupRef?.length}
                 />
 
-                <QuizEditor_Skills
-                    user={user}
-                    quiz={selectedQuiz}
-                    skills={skills}
-                    setSkills={setSkills}
-                    onSkillNewFail={(msg) => { showAlert(msg, "warning") }}
-                    sig_submit={submittingTm}
-                />
+                {isQuizReady && (<div>
 
-                <QuizEditor_Group
-                    user={user}
-                    quiz={selectedQuiz}
-                    group={group}
-                    setGroup={setGroup}
-                    onGroupNewOk={(msg) => { showAlert(msg, "success") }}
-                    onGroupDelOk={(msg) => { showAlert(msg, "success") }}
-                    onGroupNewFail={(msg) => { showAlert(msg, "warning") }}
-                    onGroupDelFail={(msg) => { showAlert(msg, "warning") }}
-                    onGroupDelFatal={(msg) => { showAlert(msg) }}
-                    sig_submit={submittingTm}
-                />
+                    <QuizEditor_Search
+                        user={user}
+                        quiz={selectedQuiz}
+                        qid={qid}
+                        setQid={setQid}
+                        setQnum={setQnum}
+                        onQuestionDelOk={async (msg) => {
+                            resetForm();
+                            showAlert(msg, "success");
+                            updateQACount();
+                        }}
+                        onQuestionDelFail={(msg) => { resetForm(); showAlert(msg); }}
+                        sig_submit={submittingTm}
+                    />
 
-                <QuizEditor_QType
-                    selectedQuestionType={selectedQuestionType}
-                    setSelectedQuestionType={setSelectedQuestionType}
-                    setEvalMode={setEvalMode}
-                    sig_submit={submittingTm}
-                />
+                    <QuizEditor_Skills
+                        user={user}
+                        quiz={selectedQuiz}
+                        skills={skills}
+                        setSkills={setSkills}
+                        onSkillNewFail={(msg) => { showAlert(msg, "warning") }}
+                        sig_submit={submittingTm}
+                    />
 
-                <QuizEditor_Question
-                    keepQuestion={keepQuestion}
-                    question={question}
-                    setKeepQuestion={setKeepQuestion}
-                    setQuestion={setQuestion}
-                    QType={QType}
-                    evalMode={evalMode}
-                    setEvalMode={setEvalMode}
-                    sig_submit={submittingTm}
-                />
+                    <QuizEditor_Group
+                        user={user}
+                        quiz={selectedQuiz}
+                        group={group}
+                        setGroup={setGroup}
+                        onGroupNewOk={(msg) => { showAlert(msg, "success") }}
+                        onGroupDelOk={(msg) => { showAlert(msg, "success") }}
+                        onGroupNewFail={(msg) => { showAlert(msg, "warning") }}
+                        onGroupDelFail={(msg) => { showAlert(msg, "warning") }}
+                        onGroupDelFatal={(msg) => { showAlert(msg) }}
+                        sig_submit={submittingTm}
+                    />
 
-                <QuizEditor_Options
-                    QType={QType}
-                    options={options}
-                    setOptions={setOptions}
-                    fillCount={fillCount}
-                    keepOptions={keepOptions}
-                    setKeepOptions={setKeepOptions}
-                    sig_OptCountFromFetch={optCountFromFetch}
-                />
+                    <QuizEditor_QType
+                        selectedQuestionType={selectedQuestionType}
+                        setSelectedQuestionType={setSelectedQuestionType}
+                        setEvalMode={setEvalMode}
+                        sig_submit={submittingTm}
+                    />
 
-                <div className="flex items-center mt-1">
-                    <div className={cn(tw.buttonRow, "ml-auto")}>
-                        <button className={cn(tw.button, tw.primaryButton)} onClick={handleSubmit} disabled={submitting}>
-                            {submitting ? "提交中..." : "提交"}
-                        </button>
-                        <button className={cn(tw.button, tw.secondaryButton)} onClick={resetForm} disabled={submitting}>
-                            清空
-                        </button>
+                    <QuizEditor_Question
+                        keepQuestion={keepQuestion}
+                        question={question}
+                        setKeepQuestion={setKeepQuestion}
+                        setQuestion={setQuestion}
+                        QType={QType}
+                        evalMode={evalMode}
+                        setEvalMode={setEvalMode}
+                        sig_submit={submittingTm}
+                    />
+
+                    <QuizEditor_Options
+                        QType={QType}
+                        options={options}
+                        setOptions={setOptions}
+                        fillCount={fillCount}
+                        keepOptions={keepOptions}
+                        setKeepOptions={setKeepOptions}
+                        sig_OptCountFromFetch={optCountFromFetch}
+                    />
+
+                    <div className="flex items-center mt-1">
+                        <div className={cn(tw.buttonRow, "ml-auto")}>
+                            <button className={cn(tw.button, tw.primaryButton)} onClick={handleSubmit} disabled={submitting}>
+                                {submitting ? "提交中..." : "提交"}
+                            </button>
+                            <button className={cn(tw.button, tw.secondaryButton)} onClick={resetForm} disabled={submitting}>
+                                清空
+                            </button>
+                        </div>
                     </div>
-                </div>
 
-            </div>)}
-
+                </div>)}
+            </div>
         </div>
     );
 }

@@ -3,6 +3,11 @@ import { showSimpleInputModal } from "../../utils/ShowSimpleInputModal.jsx";
 import { showConfirmModal } from "../../utils/ShowConfirmModal.jsx";
 
 export default function SettingPage_Prompt() {
+
+    const [quiz, setQuiz] = useState("");
+    const [questionType, setQuestionType] = useState("");
+    const [evalMode, setEvalMode] = useState("");
+
     // 提示词列表
     const [prompts, setPrompts] = useState([]);
 
@@ -52,6 +57,13 @@ export default function SettingPage_Prompt() {
 
         if (!current) return;
 
+        const data = {
+            quiz,
+            questionType,
+            evalMode,
+            prompt: current,
+        };
+
         // TODO: 在这里编写提交到后端的代码
         // 例如：
         //
@@ -77,6 +89,56 @@ export default function SettingPage_Prompt() {
 
                 {/* 标题 */}
                 <h1 className="text-xl font-semibold text-gray-800 mb-6"> 提示词设置 </h1>
+
+                {/* 三个关联选择框 */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+
+                    <div className="flex items-center gap-2">
+                        <label htmlFor="quiz" className="text-sm font-medium text-gray-700 whitespace-nowrap" > Quiz: </label>
+                        <select
+                            id="quiz"
+                            value={quiz}
+                            onChange={(e) => setQuiz(e.target.value)}
+                            className="flex-1 min-w-0 h-10 px-3 border border-gray-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                            <option value="">请选择</option>
+                            <option value="A">选项 A</option>
+                            <option value="B">选项 B</option>
+                            <option value="C">选项 C</option>
+                        </select>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <label htmlFor="questionType" className="text-sm font-medium text-gray-700 whitespace-nowrap" > QuestionType: </label>
+                        <select
+                            id="questionType"
+                            value={questionType}
+                            onChange={(e) => setQuestionType(e.target.value)}
+                            className="flex-1 min-w-0 h-10 px-3 border border-gray-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                            <option value="">请选择</option>
+                            <option value="SS">单选</option>
+                            <option value="MS">多选</option>
+                            <option value="FI">填空</option>
+                            <option value="WR">写作</option>
+                        </select>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <label htmlFor="evalMode" className="text-sm font-medium text-gray-700 whitespace-nowrap" > Evaluate:</label>
+                        <select
+                            id="evalMode"
+                            value={evalMode}
+                            onChange={(e) => setEvalMode(e.target.value)}
+                            className="flex-1 min-w-0 h-10 px-3 border border-gray-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                            <option value="">请选择</option>
+                            <option value="OBJ">客观题</option>
+                            <option value="SUB">主观题</option>
+                        </select>
+                    </div>
+
+                </div>
 
                 {/* 选择、新建、删除 */}
                 <div className="flex items-center gap-3 mb-5">

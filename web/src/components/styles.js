@@ -2,9 +2,9 @@ import { cn } from "../../../utils/utils.js";
 
 export const styles = {
 
-    app: "p-[24px] font-[family-name:system-ui,-apple-system,sans-serif] max-w-[800px] m-auto",
+    app: "p-[24px] font-[family-name:system-ui,-apple-system,sans-serif] max-w-4xl m-auto",
 
-    container: "max-w-[800px] my-0 mx-auto p-[24px] font-[family-name:system-ui,-apple-system,sans-serif]",
+    container: "max-w-4xl my-0 mx-auto p-[24px] font-[family-name:system-ui,-apple-system,sans-serif]",
 
     title: "text-[20px] font-semibold mb-[16px]",
 
