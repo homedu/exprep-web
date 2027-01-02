@@ -13,6 +13,7 @@ import SidebarLite from "./components/SidebarLite";
 import SidebarAccordion from "./components/SidebarAccordion";
 import QuizPage from './components/QuizPage';
 import QuizEditor from "./components/QuizEditor";
+import SettingPage from "./components/SettingPage";
 
 // SIDEBAR 树数据：有 children 的是分支（点击折叠/展开），没有的是叶节点（点击触发 onSelect）
 // const treeData = [
@@ -45,9 +46,9 @@ import QuizEditor from "./components/QuizEditor";
 //     }, // 顶层叶节点也可以
 // ];
 
-const data4setting = [
+const settingTree = [
     {
-        id: "prompt-templates",
+        id: "prompt_templates",
         label: "Prompt Templates",
     },
     {
@@ -86,6 +87,7 @@ export default function App() {
     const [quizTree, setQuizTree] = useState([]);
     const [quiz, setQuiz] = useState(null);
     const [quizzesCount, setQuizzesCount] = useState({});
+    const [setting, setSetting] = useState(null);
 
     useEffect(() => {
         if (!user) {
@@ -278,10 +280,6 @@ export default function App() {
 
     ////////////////////////////////////////////////////////////////////////////////
 
-    const [picked, setPicked] = useState(null); // 例：{ section: "quizzes", item: "项目 A" }
-    const pick = (section) => (item) => setPicked({ section, item });
-    const sel = (section) => (picked?.section === section ? picked.item : null);
-
     const StatusQuizLeaf = ({ quiz }) => {
         const qaCount = quizzesCount?.[quiz];
         const qc = qaCount?.question_count ?? 0;
@@ -319,13 +317,28 @@ export default function App() {
                     data={quizTree}
                     defaultExpandedIds={["components"]}
                     selectedId={quiz?.id}
-                    onSelect={(node) => { // 在这里接路由，如 navigate(node.path)
+                    onSelect={(node) => { // 在这里接路由，如 navigate(node.path) // node ==> id (FULL-PATH), label (LEAF-NAME), children
                         setSection("QUIZ");
                         setQuiz(node);
                     }}
                     // 
                     renderCtxQuizLeaf={mode === "EDITOR" ? (props) => <SlotCtxQuizLeaf {...props} /> : null}
                     renderStatusQuizLeaf={mode !== "EDITOR" ? (props) => <StatusQuizLeaf {...props} /> : null}
+                />
+            ),
+        },
+        {
+            id: "setting",
+            title: "Setting",
+            content: (
+                <SidebarLite
+                    title="设置"
+                    data={settingTree}
+                    selectedId={setting?.id}
+                    onSelect={(node) => {
+                        setSection("SETTING");
+                        setSetting(node)
+                    }}
                 />
             ),
         },
@@ -351,20 +364,6 @@ export default function App() {
         //         />
         //     ),
         // },
-        {
-            id: "setting",
-            title: "Settings",
-            content: (
-                <SidebarLite
-                    title="设置"
-                    data={data4setting}
-                    onSelect={(node) => {
-                        setSection("SETTING");
-                        // showAlert(`点击了设置项: ${node.label}`, 'info')
-                    }}
-                />
-            ),
-        },
     ];
 
     ////////////////////////////////////////////////////////////////////////////////
@@ -385,7 +384,10 @@ export default function App() {
                 />)
         },
         SETTING: () => {
-            return <SettingPage />
+            return (<SettingPage
+                user={user}
+                selectedSetting={setting?.id}
+            />)
         }
     }
 
@@ -401,7 +403,15 @@ export default function App() {
                     defaultActiveId="quiz"
                     open={sidebarOpen} // 控制展开状态
                     disablePanel={sidebarDisable} // 禁用展开按钮(外观)
-                    // 想知道当前展开了哪个分区：onActiveChange={(id) => ...}
+                    onActiveChange={(activeId) => {
+                        if (activeId === "quiz") {
+                            setSection("QUIZ");
+
+                        } else if (activeId === "setting") {
+                            setSection("SETTING");
+                        }
+                    }}
+                    //
                     user={user}
                     SlotCtxUserBadge={< SlotCtxUserBadge user={user} />}
                     SlotCtxSecQuiz={mode === "EDITOR" ? <SlotCtxSection sectionId="quiz" /> : null}
