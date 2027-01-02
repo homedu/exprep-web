@@ -94,7 +94,7 @@ function TreeNode({ node, depth, expanded, toggle, selectedId, onSelect, renderC
                 style={{ paddingLeft: 8 + depth * 16 }} // 每层缩进 16px
                 className={`flex w-full cursor-pointer items-center gap-1 rounded py-1.5 pr-2 text-left text-sm focus-visible:outline focus-visible:outline-blue-500
                     ${isSelected
-                        ? "bg-slate-400 font-medium text-blue-700"
+                        ? "bg-slate-600 font-medium text-yellow-300"
                         : isBranch ? "font-medium text-[#cccccc] hover:bg-slate-600/70" : "hover:bg-slate-600/70"
                     }`}
             >
